@@ -153,10 +153,10 @@ body.kbon #kb{display:block}body.kbon #typer{display:none!important}
 #kbM{font:500 12px Inter,sans-serif;color:var(--dim);margin-bottom:4px}
 .kr{display:flex;gap:4px;margin-top:4px;justify-content:center}
 .k{flex:1 1 0;height:clamp(30px,10vh,52px);display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:7px;
-font:500 clamp(13px,3.4vh,20px)/1 Inter,sans-serif;color:var(--ink);background:#000;transition:transform .06s}
+font:500 clamp(13px,3.4vh,20px)/1 Inter,sans-serif;color:var(--ink);background:#000}
 .k.w{flex-grow:1.6;color:var(--dim);font-size:clamp(11px,2.6vh,15px)}.k.sp{flex-grow:5}.k.go{color:var(--sig);border-color:var(--sig)}
-.k.on{background:var(--sig);color:#000;border-color:var(--sig);transform:translateY(-35%) scale(1.35);box-shadow:0 0 14px rgba(111,208,255,.7);position:relative;z-index:2}
-.k.w.on,.k.sp.on,.k.go.on{transform:translateY(-12%) scale(1.06)}body.kbon #ver{display:none}
+.k.on{background:var(--sig);color:#000;border-color:var(--sig);box-shadow:0 0 10px rgba(111,208,255,.6)}
+body.kbon #ver{display:none}
 .k.lock{color:var(--sig);border-color:var(--sig)}
 @media (prefers-reduced-motion:reduce){#ring,#orb *{animation:none!important}#arrow svg{transition:none}#a span.busy::after{animation:none}}
 </style>
@@ -176,7 +176,7 @@ font:500 clamp(13px,3.4vh,20px)/1 Inter,sans-serif;color:var(--ink);background:#
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-1955</div>
+<div id="ver">XClaude v2026.12.07-2010</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -189,7 +189,7 @@ font:500 clamp(13px,3.4vh,20px)/1 Inter,sans-serif;color:var(--ink);background:#
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-1955 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2010 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
