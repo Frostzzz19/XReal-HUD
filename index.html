@@ -34,6 +34,12 @@ background:linear-gradient(transparent,var(--sig) 15%,var(--sig) 85%,transparent
 body.lside #col::before{left:auto;right:calc(-26*var(--k))}
 #pad{position:fixed;top:0;bottom:0;left:0;right:calc(var(--colw)*var(--k) + 110*var(--k));z-index:5}
 body.lside #pad{left:calc(var(--colw)*var(--k) + 110*var(--k));right:0}
+#tpad{position:fixed;inset:0;z-index:6;display:none;touch-action:none}body.trackpad #tpad{display:block}body.trackpad #pad{display:none}
+#cur{position:fixed;left:0;top:0;z-index:7;width:calc(34*var(--k) + 10px);height:calc(34*var(--k) + 10px);margin:calc(-17*var(--k) - 5px) 0 0 calc(-17*var(--k) - 5px);border-radius:50%;
+border:3px solid var(--sig);box-shadow:0 0 12px rgba(111,208,255,.7),inset 0 0 8px rgba(111,208,255,.4);pointer-events:none;opacity:0;transition:opacity .4s}
+#cur::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--sig)}
+#cur.show{opacity:1;transition:none}#cur.down{transform:scale(.8)}
+#bar button.hover,.card.hover{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig),0 0 18px rgba(111,208,255,.5)}
 .num{font-family:"Chakra Petch",ui-monospace,sans-serif;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .box{position:relative;padding:calc(20*var(--k)) calc(28*var(--k));flex:none}
 .box::before,.box::after{content:"";position:absolute;width:calc(26*var(--k));height:calc(26*var(--k));border:calc(2*var(--k)) solid var(--sig);opacity:.85}
@@ -141,6 +147,7 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
 <div id="pad" aria-label="Touchpad"></div>
+<div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
 <div id="typer"><input id="tIn" type="text" enterkeyhint="send" placeholder="Ask Claude…" autocomplete="off"><button class="btn pri" id="tGo">Send</button><button class="btn" id="tX">Close</button></div>
 
@@ -163,12 +170,14 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
     <label class="f"><span>Live translation: they speak</span><select id="sFrom"><option value="en-GB">English</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option><option value="it-IT">Italian</option><option value="pt-PT">Portuguese</option><option value="nl-NL">Dutch</option><option value="pl-PL">Polish</option><option value="tr-TR">Turkish</option><option value="ar-SA">Arabic</option><option value="hi-IN">Hindi</option><option value="ja-JP">Japanese</option><option value="ko-KR">Korean</option><option value="zh-CN">Chinese</option></select></label>
     <label class="f"><span>Live translation: show me</span><select id="sTo"><option value="English">English</option><option value="Spanish">Spanish</option><option value="French">French</option><option value="German">German</option><option value="Italian">Italian</option><option value="Portuguese">Portuguese</option><option value="Dutch">Dutch</option><option value="Polish">Polish</option><option value="Turkish">Turkish</option><option value="Arabic">Arabic</option><option value="Hindi">Hindi</option><option value="Japanese">Japanese</option><option value="Korean">Korean</option><option value="Chinese">Chinese</option></select></label>
     <label class="f"><span>AudD token for song recognition (audd.io)</span><input id="sAudd" type="password" placeholder="optional" autocomplete="off"></label>
+    <label class="chk"><input id="sTrack" type="checkbox">Trackpad mode: drag anywhere to move a cursor, let go to press</label>
+    <label class="f"><span>Trackpad speed</span><input id="sSens" type="range" min="0.8" max="3" step="0.1"></label>
     <label class="chk"><input id="sSpeak" type="checkbox">Read answers aloud</label>
     <label class="chk"><input id="sBrief" type="checkbox">Morning briefing when first opened each day</label>
     <label class="chk"><input id="sDemo" type="checkbox">Demo route (no GPS)</label>
   </div>
   <div class="row"><button class="btn pri" id="sDone">Done</button><button class="btn" id="sFull">Full screen</button><button class="btn" id="sStop">Stop navigation</button></div>
-  <p class="note">Touch controls: the empty black side of the phone screen is a touchpad. Tap to talk, swipe up to type, swipe down to stop navigation, swipe left or right to hide or show the chat, press and hold for this setup. While an app is open, a tap pauses or resumes it (teleprompter, translation) and swiping up or down changes teleprompter speed. Keyboard on Windows: Space talk, T type, L look, G directions, V speed, C compass, B briefing, A apps, S settings, H hide chat, Esc close.</p>
+  <p class="note">Trackpad mode (on by default on phones and tablets): drag anywhere to move the cursor over a button and let go to press it, so you never have to look at the phone. A tap without dragging talks to Claude (or pauses the open app); press and hold opens this setup. With trackpad mode off, the empty black side of the phone screen is a touchpad instead. Tap to talk, swipe up to type, swipe down to stop navigation, swipe left or right to hide or show the chat, press and hold for this setup. While an app is open, a tap pauses or resumes it (teleprompter, translation) and swiping up or down changes teleprompter speed. Keyboard on Windows: Space talk, T type, L look, G directions, V speed, C compass, B briefing, A apps, S settings, H hide chat, Esc close.</p>
   <p class="note">Your API key stays in this browser only. Map search uses OpenStreetMap Nominatim, routes use the OSRM servers at routing.openstreetmap.de, and weather comes from Open-Meteo. Timers and reminders only fire while the HUD is open on screen. Flights come from adsb.lol (OpenSky as backup), song recognition from AudD with your own token, and lyrics from LRCLIB.</p>
 </div>
 
@@ -177,7 +186,7 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
 const $=id=>document.getElementById(id);
 let barReady=false;
 const store={get(k,d){try{const v=localStorage.getItem('halo.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('halo.'+k,JSON.stringify(v))}catch{}}};
-const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',false),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),range:store.get('range',15)};
+const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',false),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),range:store.get('range',15),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6)};
 const inClaude=!!(window.claude&&typeof window.claude.use==='function');
 let sample=null,dict=null;
 if(inClaude){claude.use('sample').then(s=>{sample=s;status()}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;wireDict()}).catch(()=>{})}
@@ -185,12 +194,12 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
 /* ---------- settings ---------- */
 function apply(){
-  document.body.classList.toggle('lside',S.eye==='l');
+  document.body.classList.toggle('lside',S.eye==='l');document.body.classList.toggle('trackpad',!!S.track);
   document.documentElement.style.setProperty('--scale',S.scale);document.documentElement.style.setProperty('--glow',S.glow);
   status();
 }
-function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
-function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim()});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
+function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sTrack').checked=S.track;$('sSens').value=S.sens;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
+function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,track:$('sTrack').checked,sens:+$('sSens').value,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim()});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
 for(const id of ['sEye','sScale','sGlow'])$(id).addEventListener('input',()=>{S.eye=$('sEye').value;S.scale=+$('sScale').value;S.glow=+$('sGlow').value;apply()});
 $('sDone').onclick=closeSheet;
 function goFull(){const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return Promise.resolve();
@@ -644,9 +653,28 @@ $('pad').addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy,
   const A=curApp&&APPS[curApp];
   if(ad>50){if(A&&A.swipe&&Math.abs(dy)>Math.abs(dx)){A.swipe(dy);return}if(Math.abs(dy)>Math.abs(dx)){if(dy<0)typeAsk();else if(nav.on){stopNav();toast('Navigation stopped')}}else document.body.classList.toggle('min');return}
   if(Date.now()-st0>600){openSheet();return}
-  if(A&&A.tap){A.tap();return}
-  talk();
+  quickTap();
 });
+function quickTap(){const A=curApp&&APPS[curApp];if(A&&A.tap){A.tap();return}talk()}
+
+/* trackpad: drag anywhere moves the cursor (relative, with acceleration); lifting after a drag presses what is under it.
+   A tap without moving does the quick action (talk, or pause the open app); a long press opens Settings. */
+const tc={x:store.get('curX',.8),y:store.get('curY',.85),lx:0,ly:0,moved:0,t0:0,id:null,hideT:0,hov:null};
+function curEl(){const c=$('cur');c.style.transform=`translate(${tc.x*innerWidth}px,${tc.y*innerHeight}px)`}
+function under(){const x=tc.x*innerWidth,y=tc.y*innerHeight;$('tpad').style.pointerEvents='none';const el=document.elementFromPoint(x,y);$('tpad').style.pointerEvents='';
+  return el&&el.closest&&el.closest('#bar button,.card')}
+function hover(){const el=under();if(el!==tc.hov){tc.hov&&tc.hov.classList.remove('hover');tc.hov=el;el&&el.classList.add('hover')}}
+function showCur(){const c=$('cur');clearTimeout(tc.hideT);c.classList.add('show');tc.hideT=setTimeout(()=>{c.classList.remove('show');tc.hov&&tc.hov.classList.remove('hover');tc.hov=null},3500)}
+$('tpad').addEventListener('pointerdown',e=>{if(tc.id!==null)return;tc.id=e.pointerId;tc.lx=e.clientX;tc.ly=e.clientY;tc.moved=0;tc.t0=Date.now();$('tpad').setPointerCapture(e.pointerId);showCur();curEl();hover();$('cur').classList.add('down')});
+$('tpad').addEventListener('pointermove',e=>{if(e.pointerId!==tc.id)return;const dx=e.clientX-tc.lx,dy=e.clientY-tc.ly;tc.lx=e.clientX;tc.ly=e.clientY;
+  const v=Math.hypot(dx,dy),g=S.sens*(1+Math.min(v,40)/25);tc.moved+=v;
+  tc.x=Math.min(.995,Math.max(.005,tc.x+dx*g/innerWidth));tc.y=Math.min(.995,Math.max(.005,tc.y+dy*g/innerHeight));curEl();showCur();hover()});
+function tEnd(e,cancel){if(e.pointerId!==tc.id)return;tc.id=null;$('cur').classList.remove('down');store.set('curX',tc.x);store.set('curY',tc.y);if(cancel)return;
+  if(tc.moved>12){const el=under();if(el){el.classList.remove('hover');el.click()}showCur();return}
+  if(Date.now()-tc.t0>600){openSheet();return}
+  quickTap()}
+$('tpad').addEventListener('pointerup',e=>tEnd(e));$('tpad').addEventListener('pointercancel',e=>tEnd(e,true));
+addEventListener('resize',curEl);curEl();
 document.addEventListener('keydown',e=>{
   if($('sheet').classList.contains('open')){if(e.key==='Escape')closeSheet();return}
   if($('typer').classList.contains('open')||$('teleSheet').classList.contains('open'))return;
