@@ -32,6 +32,9 @@ width:calc(var(--colw)*var(--k));display:flex;flex-direction:column;gap:calc(26*
 body.lside #col{right:auto;left:calc(72*var(--k) + env(safe-area-inset-left))}
 #col::before{content:"";position:absolute;top:calc(10*var(--k));bottom:calc(10*var(--k));left:calc(-26*var(--k));width:calc(2*var(--k));
 background:linear-gradient(transparent,var(--sig) 15%,var(--sig) 85%,transparent);opacity:.35}
+#col::after{content:"";position:absolute;top:calc(60*var(--k));bottom:calc(60*var(--k));left:calc(-34*var(--k));width:calc(8*var(--k));opacity:.35;
+background:repeating-linear-gradient(var(--sig) 0 calc(2*var(--k)),transparent calc(2*var(--k)) calc(36*var(--k)))}
+body.lside #col::after{left:auto;right:calc(-34*var(--k))}
 body.lside #col::before{left:auto;right:calc(-26*var(--k))}
 #pad{position:fixed;top:0;bottom:0;left:0;right:calc(var(--colw)*var(--k) + 110*var(--k));z-index:5}
 body.lside #pad{left:calc(var(--colw)*var(--k) + 110*var(--k));right:0}
@@ -45,6 +48,15 @@ border:3px solid var(--sig);box-shadow:0 0 12px rgba(111,208,255,.7),inset 0 0 8
 .box{position:relative;padding:calc(20*var(--k)) calc(28*var(--k));flex:none}
 .box::before,.box::after{content:"";position:absolute;width:calc(26*var(--k));height:calc(26*var(--k));border:calc(2*var(--k)) solid var(--sig);opacity:.85}
 .box::before{left:0;top:0;border-right:0;border-bottom:0}.box::after{right:0;bottom:0;border-left:0;border-top:0}
+#ct{position:relative}#ct>*{position:relative}#ring{position:absolute!important;left:50%;top:44%;width:calc(300*var(--k));height:calc(300*var(--k));margin:calc(-150*var(--k)) 0 0 calc(-150*var(--k));opacity:.16;pointer-events:none;animation:spin 60s linear infinite}
+#ring circle{fill:none;stroke:var(--sig)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#orb{position:absolute;right:calc(22*var(--k));top:calc(16*var(--k));width:calc(46*var(--k));height:calc(46*var(--k))}
+#orb circle{fill:none;stroke:var(--sig);stroke-linecap:round;transform-origin:50% 50%}
+#orb .a{opacity:.35}#orb .c{fill:var(--sig);stroke:none;opacity:.5}
+body.listening #orb .a,body.thinking #orb .a{opacity:1;animation:spin 1.6s linear infinite}body.thinking #orb .b{animation:spin 1s linear infinite reverse}
+body.listening #orb .c{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:1;transform:scale(1.4)}}
+#clock{overflow:visible}#ai{position:relative}#q{padding-right:calc(60*var(--k))}
 #clock{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(24*var(--k))}
 body.lside #clock{flex-direction:row-reverse}
 #ct{text-align:right}body.lside #ct{text-align:left}
@@ -130,13 +142,13 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
 .note{font-size:13px;color:var(--dim);margin-top:18px;max-width:70ch}
 #typer{display:none;position:fixed;left:0;right:0;bottom:0;z-index:11;background:#000;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:10px;border-top:1px solid #173a4d}
 #typer.open{display:flex}#typer input{flex:1}
-@media (prefers-reduced-motion:reduce){#arrow svg{transition:none}#a span.busy::after{animation:none}}
+@media (prefers-reduced-motion:reduce){#ring,#orb *{animation:none!important}#arrow svg{transition:none}#a span.busy::after{animation:none}}
 </style>
 </head>
 <body>
 <div id="stage"><div id="hud"><div id="col">
   <div id="clock" class="box"><div id="spd"><div id="sv" class="num">0<small>mph</small></div><div id="hd"><b>N</b> 0°</div></div>
-    <div id="ct"><div id="time" class="num">--:--</div><div id="date"><span id="dd">&nbsp;</span><span id="wx"></span></div>
+    <div id="ct"><svg id="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" stroke-width=".6" stroke-dasharray="1 3"/><circle cx="50" cy="50" r="40" stroke-width="1.2" stroke-dasharray="40 12 8 12 60 20"/><circle cx="50" cy="50" r="34" stroke-width=".5"/></svg><div id="time" class="num">--:--</div><div id="date"><span id="dd">&nbsp;</span><span id="wx"></span></div>
     <div id="dots"><b><i id="dAI"></i>Claude</b><b><i id="dGPS"></i>GPS</b><b><i id="dMic"></i>Mic</b></div></div></div>
   <div id="cmp" class="box"><div id="tape"></div><i id="caret"></i><div id="cdeg" class="num"></div></div>
   <div id="cards"></div>
@@ -144,11 +156,11 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
     <div id="navtop"><div id="arrow"></div><div><div id="dist" class="num">—</div><div id="instr"></div></div></div>
     <div id="navbot"><div id="eta"></div><canvas id="mini"></canvas></div></div>
   <div id="app" class="box"><div id="appT"><span id="appN"></span><span id="appS"></span></div><div id="appV"></div></div>
-  <div id="ai" class="box"><div id="q">Ask me anything</div><div id="a"><span id="aText"></span></div></div>
+  <div id="ai" class="box"><svg id="orb" viewBox="0 0 40 40" aria-hidden="true"><circle class="a" cx="20" cy="20" r="17" stroke-width="2" stroke-dasharray="30 8 12 8"/><circle class="b" cx="20" cy="20" r="11" stroke-width="1.5" stroke-dasharray="20 6"/><circle class="c" cx="20" cy="20" r="4"/></svg><div id="q">Ask me anything</div><div id="a"><span id="aText"></span></div></div>
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-1910</div>
+<div id="ver">XClaude v2026.12.07-1915</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -160,7 +172,7 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-1910 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-1915 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -180,7 +192,7 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
     <label class="chk"><input id="sDemo" type="checkbox">Demo route (no GPS)</label>
   </div>
   <div class="row"><button class="btn pri" id="sDone">Done</button><button class="btn" id="sFull">Full screen</button><button class="btn" id="sStop">Stop navigation</button></div>
-  <p class="note">Trackpad mode (on by default on phones and tablets): drag anywhere to move the cursor over a button and let go to press it, so you never have to look at the phone. A tap without dragging talks to Claude (or pauses the open app); press and hold opens this setup. With trackpad mode off, the empty black side of the phone screen is a touchpad instead. Tap to talk, swipe up to type, swipe down to stop navigation, swipe left or right to hide or show the chat, press and hold for this setup. While an app is open, a tap pauses or resumes it (teleprompter, translation) and swiping up or down changes teleprompter speed. Keyboard on Windows: Space talk, T type, L look, G directions, V speed, C compass, B briefing, A apps, S settings, H hide chat, Esc close.</p>
+  <p class="note">Trackpad mode (on by default on phones and tablets): drag anywhere to move the cursor over a button and let go to press it, so you never have to look at the phone. A tap without dragging never turns on the microphone: it only pauses or resumes the open app. Use Ask › Talk to speak; the mic switches off by itself when you finish the sentence. Press and hold opens this setup. With trackpad mode off, the empty black side of the phone screen is a touchpad instead. Tap to talk, swipe up to type, swipe down to stop navigation, swipe left or right to hide or show the chat, press and hold for this setup. While an app is open, a tap pauses or resumes it (teleprompter, translation) and swiping up or down changes teleprompter speed. Keyboard on Windows: Space talk, T type, L look, G directions, V speed, C compass, B briefing, A apps, S settings, H hide chat, Esc close.</p>
   <p class="note">Your API key stays in this browser only. Map search uses OpenStreetMap Nominatim, routes use the OSRM servers at routing.openstreetmap.de, and weather comes from Open-Meteo. Timers and reminders only fire while the HUD is open on screen. Flights come from adsb.lol (OpenSky as backup), song recognition from AudD with your own token, and lyrics from LRCLIB.</p>
 </div>
 
@@ -250,7 +262,7 @@ function sysPrompt(){
   return `You are the assistant inside a see-through heads-up display worn as glasses. Your reply is read at a glance while walking: answer in at most two short sentences, under 35 words, plain text with no markdown, lists or emoji, unless the user asks for more. When the user wants to go somewhere, call start_navigation, then confirm in a few words. Use set_timer or set_reminder for timers and reminders. For a briefing ("brief me", "good morning"), call get_weather and give the date, weather and any timers in three short sentences. When the user sends a photo, say what matters about it in one or two sentences.${where}${route}${cs}${wx} Local time: ${new Date().toLocaleString()}.`;
 }
 const hist=[];let apiHist=[];let busy=false;
-function show(q,a,on){if(q!=null)$('q').textContent=q;const s=$('aText');s.textContent=a;s.className=on?'busy':''}
+function show(q,a,on){if(q!=null)$('q').textContent=q;const s=$('aText');s.textContent=a;s.className=on?'busy':'';document.body.classList.toggle('thinking',!!on)}
 async function ask(text,img){
   text=text.trim();if(!text||busy)return;busy=true;show(img?'📷 '+text:text,'',true);
   let out='';
@@ -306,7 +318,7 @@ async function askAPI(text,onText,img){
 
 /* ---------- voice ---------- */
 let rec=null,listening=false;
-function micState(on){listening=on;renderBar();$('dMic').className=on?'on':''}
+function micState(on){listening=on;document.body.classList.toggle('listening',on);renderBar();$('dMic').className=on?'on':''}
 let dictMode='ask';
 function wireDict(){if(!dict)return;let buf='';
   dict.onPartial(({text})=>{if(dictMode==='trans')drawTr(text);else show(buf+text,'',false)});
@@ -318,11 +330,13 @@ function talk(){
   if(dict){if(listening){dict.stop().catch(()=>{});return}dict.start().catch(e=>{toast(e&&e.code==='not_granted'?'Microphone not allowed':'Voice unavailable here, typing instead');if(!(e&&e.code==='not_granted'))typeAsk()});return}
   if(!SR){typeAsk();return}
   if(listening){rec&&rec.stop();return}
-  rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=true;rec.continuous=false;let fin='';
-  rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;fin=s;show(s,'',false)};
-  rec.onerror=e=>{toast(e.error==='not-allowed'?'Microphone blocked: open the HUD from its own web address':'Voice error: '+e.error)};
-  rec.onend=()=>{micState(false);if(fin)ask(fin)};
-  try{rec.start();micState(true)}catch{micState(false)}
+  /* one phrase per tap: stops by itself after you finish speaking (or 10 s of silence) and fully releases the microphone */
+  const r=new SR();rec=r;r.lang=navigator.language||'en-US';r.interimResults=true;r.continuous=false;let fin='';
+  const cap=setTimeout(()=>{try{r.stop()}catch{}},fin?15000:10000);
+  r.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;fin=s;show(s,'',false)};
+  r.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')toast(e.error==='not-allowed'?'Microphone blocked: allow it in Settings › Safari':'Voice error: '+e.error)};
+  r.onend=()=>{clearTimeout(cap);try{r.abort()}catch{}if(rec===r)rec=null;micState(false);if(fin)ask(fin)};
+  try{r.start();micState(true)}catch{micState(false)}
 }
 
 /* ---------- typing ---------- */
@@ -609,7 +623,7 @@ function trStop(){tr.on=false;try{tr.rec&&tr.rec.stop()}catch{}tr.rec=null;if(di
 const APPS={
  flights:{start(){appView('Flight radar','');$('appV').innerHTML='<canvas id="rad"></canvas>';radar.ro=new ResizeObserver(drawRadar);radar.ro.observe($('appV'));radarTick();radar.timer=setInterval(radarTick,inClaude?2000:12000)},
    stop(){clearInterval(radar.timer);radar.ro&&radar.ro.disconnect()}},
- lyrics:{start(){appView('Song lyrics','');msg(inClaude?'Song recognition and lyrics need the online version of the HUD.':'Tap Listen while a song plays, or Search by name.')},stop(){clearInterval(ly.timer);ly.lines=[];tp.play=false;tp.el=null;try{ly.rec&&ly.rec.state==='recording'&&ly.rec.stop()}catch{}},tap(){tp.el?teleToggle():lyricsListen()}},
+ lyrics:{start(){appView('Song lyrics','');msg(inClaude?'Song recognition and lyrics need the online version of the HUD.':'Tap Listen while a song plays, or Search by name.')},stop(){clearInterval(ly.timer);ly.lines=[];tp.play=false;tp.el=null;try{ly.rec&&ly.rec.state==='recording'&&ly.rec.stop()}catch{}},tap(){if(tp.el)teleToggle()}},
  tele:{start(){appView('Teleprompter','');teleStart(store.get('tele','Welcome to the XClaude teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.'),'Teleprompter')},stop(){tp.play=false;tp.el=null;cancelAnimationFrame(tp.raf)},tap:teleToggle,swipe(d){teleSpeed(d<0?10:-10)}},
  trans:{start(){appView('Live translation','');trStart()},stop(){trStop()},tap(){tr.on?trStop():trStart()}},
 };
@@ -656,9 +670,13 @@ $('pad').addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy,
   const A=curApp&&APPS[curApp];
   if(ad>50){if(A&&A.swipe&&Math.abs(dy)>Math.abs(dx)){A.swipe(dy);return}if(Math.abs(dy)>Math.abs(dx)){if(dy<0)typeAsk();else if(nav.on){stopNav();toast('Navigation stopped')}}else document.body.classList.toggle('min');return}
   if(Date.now()-st0>600){openSheet();return}
-  quickTap();
+  if(A&&A.tap){A.tap();return}
+  talk();
 });
-function quickTap(){const A=curApp&&APPS[curApp];if(A&&A.tap){A.tap();return}talk()}
+/* a plain tap never opens the microphone: it only pauses or resumes the open app (teleprompter, translation, timed lyrics) */
+function quickTap(){const A=curApp&&APPS[curApp];if(A&&A.tap)A.tap()}
+function micOff(){try{rec&&rec.abort()}catch{}rec=null;if(dict&&listening)dict.stop().catch(()=>{});micState(false);if(tr.on)trStop()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')micOff()});
 
 /* trackpad: drag anywhere moves the cursor (relative, with acceleration); lifting after a drag presses what is under it.
    A tap without moving does the quick action (talk, or pause the open app); a long press opens Settings. */
