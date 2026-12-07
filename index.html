@@ -193,7 +193,11 @@ function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').
 function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim()});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
 for(const id of ['sEye','sScale','sGlow'])$(id).addEventListener('input',()=>{S.eye=$('sEye').value;S.scale=+$('sScale').value;S.glow=+$('sGlow').value;apply()});
 $('sDone').onclick=closeSheet;
-$('sFull').onclick=()=>{const el=document.documentElement;(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>toast('On iPhone: Share › Add to Home Screen for full screen'))};
+function goFull(){const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return Promise.resolve();
+  const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return Promise.reject();try{return Promise.resolve(f.call(el,{navigationUI:'hide'}))}catch(e){return Promise.reject(e)}}
+$('sFull').onclick=()=>{goFull().then(()=>closeSheet()).catch(()=>toast('Full screen isn’t allowed here: open the HUD from its home screen icon'))};
+/* first tap anywhere also asks for full screen, which hides the iPad status bar where the browser allows it */
+addEventListener('pointerup',()=>{if(!inClaude)goFull().catch(()=>{})},{once:true,capture:true});
 $('sStop').onclick=()=>{stopNav();closeSheet()};
 
 function status(){
