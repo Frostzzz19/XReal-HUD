@@ -176,7 +176,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-2010</div>
+<div id="ver">XClaude v2026.12.07-2015</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -189,7 +189,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2010 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2015 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -219,7 +219,7 @@ body.kbon #ver{display:none}
 const $=id=>document.getElementById(id);
 let barReady=false;
 const store={get(k,d){try{const v=localStorage.getItem('halo.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('halo.'+k,JSON.stringify(v))}catch{}}};
-const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',false),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),range:store.get('range',15),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6),kb:store.get('kb',matchMedia('(pointer: coarse)').matches)};
+const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',false),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),range:store.get('range2',100),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6),kb:store.get('kb',matchMedia('(pointer: coarse)').matches)};
 const inClaude=!!(window.claude&&typeof window.claude.use==='function');
 let sample=null,dict=null;
 if(inClaude){claude.use('sample').then(s=>{sample=s;status()}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;wireDict()}).catch(()=>{})}
@@ -570,7 +570,7 @@ async function fetchPlanes(){
     list=(j.ac||[]).filter(a=>a.lat!=null).map(a=>({cs:String(a.flight||a.r||a.hex||'').trim(),type:a.t||'',alt:typeof a.alt_baro==='number'?a.alt_baro:0,gs:a.gs||0,trk:a.track??a.true_heading??0,lat:a.lat,lon:a.lon}))}
   catch{const d=km/111,dl=d/Math.cos(p.lat*rad);const j=await (await fetch(`https://opensky-network.org/api/states/all?lamin=${p.lat-d}&lomin=${p.lon-dl}&lamax=${p.lat+d}&lomax=${p.lon+dl}`)).json();radar.src='OpenSky';
     list=(j.states||[]).filter(s=>s[6]!=null&&!s[8]).map(s=>({cs:String(s[1]||s[0]).trim(),type:'',alt:Math.round((s[7]||0)*3.281),gs:Math.round((s[9]||0)*1.944),trk:s[10]||0,lat:s[6],lon:s[5]}))}
-  radar.planes=list.map(a=>({...a,d:hav(p,{lat:a.lat,lon:a.lon})/1000,b:bearing(p,{lat:a.lat,lon:a.lon})})).filter(a=>a.d<=km).sort((a,b)=>a.d-b.d).slice(0,25);
+  radar.planes=list.map(a=>({...a,d:hav(p,{lat:a.lat,lon:a.lon})/1000,b:bearing(p,{lat:a.lat,lon:a.lon})})).filter(a=>a.d<=km).sort((a,b)=>a.d-b.d).slice(0,40);
 }
 function drawRadar(){
   const c=$('rad');if(!c)return;const dpr=devicePixelRatio||1,W=c.clientWidth*dpr,H=c.clientHeight*dpr;if(!W||!H)return;c.width=W;c.height=H;
@@ -689,7 +689,7 @@ const MENU={
  ask:[[()=>listening?'Listening…':'Talk','talk',talk,()=>listening,1],['Type','type',()=>typeAsk()],['Briefing','sun',()=>ask('Brief me')],['Timer','timer',()=>typeAsk('Set a timer for ')]],
  nav:[[()=>nav.on?'End route':'Directions','nav',navBtn,()=>nav.on],['Speed','spd',()=>speedOn(!S.spd),()=>S.spd,1],['Compass','cmp',()=>compassOn(!S.cmp),()=>S.cmp,1]],
  apps:[['Flight radar','plane',()=>openApp('flights')],['Song lyrics','music',()=>openApp('lyrics')],['Look and ask','look',()=>$('cam').click()],['Teleprompter','tele',()=>openApp('tele')],['Live translate','trans',()=>openApp('trans')]],
- 'app-flights':[['Closer','zin',()=>{S.range=[5,15,40][Math.max(0,[5,15,40].indexOf(S.range)-1)];store.set('range',S.range);radarTick()},null,1],['Wider','zout',()=>{S.range=[5,15,40][Math.min(2,[5,15,40].indexOf(S.range)+1)];store.set('range',S.range);radarTick()},null,1],['Close app','x',()=>closeApp()]],
+ 'app-flights':[['Closer','zin',()=>{S.range=[10,25,50,100][Math.max(0,[10,25,50,100].indexOf(S.range)-1)];store.set('range2',S.range);radarTick()},null,1],['Wider','zout',()=>{S.range=[10,25,50,100][Math.min(3,[10,25,50,100].indexOf(S.range)+1)];store.set('range2',S.range);radarTick()},null,1],['Close app','x',()=>closeApp()]],
  'app-lyrics':[['Listen','music',lyricsListen,null,1],['Search','type',()=>{typer.mode='lyrics';$('tIn').placeholder='Song and artist';openType()},null,1],['Close app','x',()=>closeApp()]],
  'app-tele':[[()=>tp.play?'Pause':'Play','tele',teleToggle,()=>tp.play,1],['Slower','zout',()=>teleSpeed(-10),null,1],['Faster','zin',()=>teleSpeed(10),null,1],['Edit script','type',teleEdit,null,1],['Close app','x',()=>closeApp()]],
  'app-trans':[[()=>tr.on?'Pause':'Listen','talk',()=>tr.on?trStop():trStart(),()=>tr.on,1],['Swap languages','swap',()=>{const f=S.from,t=S.to;const toCode=[...$('sFrom').options].find(o=>o.textContent===t)?.value;const fromName=[...$('sFrom').options].find(o=>o.value===f)?.textContent;if(toCode&&fromName){S.from=toCode;S.to=fromName;store.set('from',S.from);store.set('to',S.to);const was=tr.on;trStop();if(was)trStart();else appSub(`${t} → ${fromName}`)}},null,1],['Close app','x',()=>closeApp()]]};
