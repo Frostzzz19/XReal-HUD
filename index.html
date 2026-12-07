@@ -43,7 +43,7 @@ body.lside #pad{left:calc(var(--colw)*var(--k) + 110*var(--k));right:0}
 border:3px solid #e3f5ff;box-shadow:0 0 0 2px #000,0 0 12px rgba(111,208,255,.8),inset 0 0 0 2px #000;pointer-events:none;opacity:0;transition:opacity .4s}
 #cur::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#e3f5ff;box-shadow:0 0 0 2px #000}
 #cur.show{opacity:1;transition:none}#cur.down{transform:scale(.8)}
-body.trackpad #typer{z-index:5}#typer .hover{outline:2px solid var(--sig);outline-offset:2px;box-shadow:0 0 18px rgba(111,208,255,.5)}
+body.trackpad #typer{z-index:5}body.trackpad #teleSheet{z-index:5}#teleSheet .hover{outline:2px solid var(--sig);outline-offset:2px;box-shadow:0 0 18px rgba(111,208,255,.5)}#typer .hover{outline:2px solid var(--sig);outline-offset:2px;box-shadow:0 0 18px rgba(111,208,255,.5)}
 #bar button.hover,.card.hover{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig),0 0 18px rgba(111,208,255,.5)}
 .num{font-family:"Chakra Petch",ui-monospace,sans-serif;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .box{position:relative;padding:calc(20*var(--k)) calc(28*var(--k));flex:none}
@@ -84,10 +84,15 @@ body.cmpon.navon.spdon #dots{display:none}
 body.lside #dots{justify-content:flex-start}
 #dots b{font-weight:500}#dots i{display:inline-block;width:calc(10*var(--k));height:calc(10*var(--k));border-radius:50%;background:#1d3442;margin-right:calc(7*var(--k));vertical-align:middle}
 #dots i.on{background:var(--sig);box-shadow:0 0 calc(10*var(--k)) var(--sig)}#dots i.warn{background:var(--warn)}
-#app{display:none;flex:1 1 auto;min-height:0;flex-direction:column}body.appon #app{display:flex}body.appon #ai{display:none}
+#app{display:none;flex:1 1 auto;min-height:0;flex-direction:column}body.appon #app{display:flex;min-height:calc(150*var(--k))}body.navon.appon #mini{display:none}body.appon #ai{display:none}
 #appT{font-size:calc(22*var(--k));color:var(--sig);flex:none;display:flex;justify-content:space-between;gap:calc(12*var(--k))}#appS{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #appV{flex:1;min-height:0;position:relative;overflow:hidden;margin-top:calc(10*var(--k))}
 .msg{font-size:calc(28*var(--k));color:var(--dim)}
+#dial{position:absolute;inset:0;width:100%;height:100%}
+#rose{transition:transform .25s ease-out}
+#dial line{stroke:var(--sig)}#dial .o{fill:none;stroke:var(--line);stroke-width:1}#dial .x{stroke:var(--line);stroke-width:.8}
+#dial text{fill:var(--dim);font:600 13px 'Chakra Petch',sans-serif;text-anchor:middle}#dial text.n{fill:var(--sig);font-size:17px}#dial text.s{font-size:8px;font-weight:500}
+#dial .lub{fill:var(--ink)}#dial text.h{fill:var(--ink);font-size:22px}
 #rad{position:absolute;left:0;top:0;width:100%;height:100%}
 .tele{position:absolute;left:0;right:0;top:0;font-size:calc(40*var(--k));line-height:1.4;will-change:transform;white-space:pre-wrap}
 .tele-fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000,transparent 18%,transparent 82%,#000)}
@@ -176,7 +181,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-2015</div>
+<div id="ver">XClaude v2026.12.07-2030</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -184,12 +189,12 @@ body.kbon #ver{display:none}
 <div id="typer"><input id="tIn" type="text" enterkeyhint="send" placeholder="Ask Claude…" autocomplete="off"><button class="btn pri" id="tGo">Send</button><button class="btn" id="tX">Close</button></div>
 
 <div id="teleSheet" class="sheet" role="dialog" aria-label="Teleprompter script">
-  <h2>Teleprompter script</h2><p>Paste or type what you want to read. It scrolls in the HUD; tap the touchpad to pause.</p>
+  <h2>Teleprompter script</h2><p>Paste or type what you want to read. It scrolls in the HUD and starts again when it reaches the end; tap the touchpad to pause.</p>
   <textarea id="teleTx" rows="12" style="width:100%;max-width:1000px;font:17px/1.5 Inter,sans-serif;color:var(--ink);background:#06121a;border:1px solid #1d3d50;border-radius:10px;padding:14px"></textarea>
-  <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="teleX">Cancel</button></div>
+  <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2015 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2030 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -381,7 +386,7 @@ $('kb').addEventListener('pointerdown',e=>{if(kb.id!==null)return;kb.id=e.pointe
 $('kb').addEventListener('pointermove',e=>{if(e.pointerId===kb.id)kbHi(kbAt(e.clientX,e.clientY))});
 $('kb').addEventListener('pointerup',e=>{if(e.pointerId!==kb.id)return;kb.id=null;const el=kb.key;kbHi(null);if(el)kbPress(el.dataset.k)});
 $('kb').addEventListener('pointercancel',e=>{if(e.pointerId===kb.id){kb.id=null;kbHi(null)}});
-function sendType(){const v=$('tIn').value;closeType();if(typer.mode==='nav')startNav(v).then(r=>r.error&&toast(r.error));else if(typer.mode==='lyrics')lyricsSearch(v);else ask(v)}
+function sendType(){const v=$('tIn').value;closeType();if(typer.mode==='nav')startNav(v).then(r=>r.error&&toast(r.error));else if(typer.mode==='lyrics')lyricsSearch(v);else if(typer.mode==='tele'){$('teleTx').value=v;$('teleOk').click()}else ask(v)}
 const typer={mode:'ask'};
 $('tGo').onclick=sendType;$('tX').onclick=closeType;
 $('tIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendType()}if(e.key==='Escape')closeType()});
@@ -536,7 +541,7 @@ function drawSpeed(){const v=S.units==='mph'?sp.speed*2.23694:sp.speed*3.6;const
 function drawTape(){const h=heading(),box=$('cmp'),t=$('tape'),w=t.firstElementChild.offsetWidth;
   if(h==null){$('cdeg').textContent='turn on location or move';t.style.transform=`translateX(${box.clientWidth/2-(24.5)*w}px)`;return}
   t.style.transform=`translateX(${box.clientWidth/2-((h+360)/15+.5)*w}px)`;$('cdeg').textContent=`${Math.round(h)}° ${CARD[Math.round(h/45)%8]}`}
-let raf=0;function refreshDir(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(S.spd)drawSpeed();if(S.cmp)drawTape()})}
+let raf=0;function refreshDir(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(S.spd)drawSpeed();if(S.cmp)drawTape();drawDial()})}
 function onOrient(e){const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?(360-e.alpha)%360:null);if(h!=null&&(sp.compass==null||Math.abs(h-sp.compass)>.8)){sp.compass=h;refreshDir()}}
 let sensing=false;
 async function sensors(){
@@ -550,7 +555,18 @@ async function sensors(){
       sp.last=np;nav.pos=nav.pos||np;refreshDir()},()=>toast('Speed and compass need location access'),{enableHighAccuracy:true,maximumAge:1000});wakeLock()}
 }
 async function speedOn(on){S.spd=on;store.set('spd',on);document.body.classList.toggle('spdon',on);renderBar();await sensors();if(on)drawSpeed()}
-async function compassOn(on){S.cmp=on;store.set('cmp',on);document.body.classList.toggle('cmpon',on);renderBar();await sensors();if(on)drawTape()}
+async function compassOn(on,noDial){S.cmp=on;store.set('cmp',on);document.body.classList.toggle('cmpon',on);
+  if(on&&!noDial)openApp('compass');else if(!on&&curApp==='compass')closeApp();renderBar();await sensors();if(on){drawTape();drawDial()}}
+/* rotating compass rose in the app panel; turns the short way round and only redraws when the heading changes */
+let dialA=0;
+function dialSVG(){let t='';for(let d=0;d<360;d+=10){const L=d%30===0?10:5;t+=`<line x1="100" y1="${12}" x2="100" y2="${12+L}" transform="rotate(${d} 100 100)" stroke-width="${d%90===0?2.2:1.2}"/>`}
+  let l='';for(const [d,x] of [[0,'N'],[90,'E'],[180,'S'],[270,'W']])l+=`<text x="100" y="40" transform="rotate(${d} 100 100)" class="${d===0?'n':''}">${x}</text>`;
+  for(let d=30;d<360;d+=30)if(d%90)l+=`<text x="100" y="38" transform="rotate(${d} 100 100)" class="s">${d}</text>`;
+  return `<svg id="dial" viewBox="0 0 200 200" aria-hidden="true"><g id="rose" style="transform-origin:100px 100px">${t}${l}<circle cx="100" cy="100" r="88" class="o"/><circle cx="100" cy="100" r="54" class="o"/></g>
+  <path d="M100 2 L107 14 L93 14 Z" class="lub"/><line x1="100" y1="66" x2="100" y2="134" class="x"/><line x1="66" y1="100" x2="134" y2="100" class="x"/><text id="dialH" x="100" y="108" class="h"></text></svg>`}
+function drawDial(){if(curApp!=='compass')return;const h=heading(),r=$('rose');if(!r)return;
+  if(h==null){$('dialH').textContent='—';appSub('move or allow motion');return}
+  let target=-h,d=((target-dialA)%360+540)%360-180;dialA+=d;r.style.transform=`rotate(${dialA}deg)`;$('dialH').textContent=`${Math.round(h)}°`;appSub(`${CARD[Math.round(h/45)%8]} · ${Math.round(h)}°`)}
 
 /* ---------- apps: one runs at a time in the panel where Claude's answers usually sit ---------- */
 let curApp=null;
@@ -633,12 +649,15 @@ function teleStart(text,title){const v=$('appV');v.textContent='';const d=docume
   tp.el=d;tp.y=v.clientHeight*.35;tp.play=true;if(title)appView(title,'');teleLoop();}
 function teleLoop(){cancelAnimationFrame(tp.raf);tp.last=performance.now();const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k'))||1;
   const step=t=>{if(!tp.play||!tp.el)return;const dt=(t-tp.last)/1000;tp.last=t;const kk=$('appV').clientWidth/700;tp.y-=tp.speed*dt*kk;tp.el.style.transform=`translateY(${tp.y}px)`;
-    if(-tp.y>tp.el.scrollHeight){tp.play=false;appSub('end');renderBar();return}tp.raf=requestAnimationFrame(step)};tp.raf=requestAnimationFrame(step)}
+    if(-tp.y>tp.el.scrollHeight){tp.y=$('appV').clientHeight*.35}tp.raf=requestAnimationFrame(step)};tp.raf=requestAnimationFrame(step)}
 function teleToggle(){if(!tp.el)return;tp.play=!tp.play;appSub(tp.play?'':'paused');if(tp.play)teleLoop();renderBar()}
 function teleSpeed(d){tp.speed=Math.max(10,Math.min(160,tp.speed+d));store.set('tpSpeed',tp.speed);toast(`Scroll speed ${tp.speed}`)}
 function teleEdit(){$('teleTx').value=store.get('tele','Welcome to the XClaude teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.');$('teleSheet').classList.add('open')}
 $('teleOk').onclick=()=>{store.set('tele',$('teleTx').value);$('teleSheet').classList.remove('open');if(curApp!=='tele')openApp('tele');else teleStart($('teleTx').value,'Teleprompter')};
 $('teleX').onclick=()=>$('teleSheet').classList.remove('open');
+$('teleClr').onclick=()=>{$('teleTx').value=''};
+$('telePaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t)return toast('Clipboard is empty');$('teleTx').value=t;toast('Pasted')}catch{toast('Paste not allowed here')}};
+$('teleType').onclick=()=>{const v=$('teleTx').value;$('teleSheet').classList.remove('open');typer.mode='tele';$('tIn').placeholder='Teleprompter script';openType();$('tIn').value=v;if(S.kb)kbDraw()};
 
 /* Live translation: listen continuously, translate each finished phrase with Claude */
 const tr={on:false,rec:null,items:[],buf:''};
@@ -664,6 +683,7 @@ const APPS={
    stop(){clearInterval(radar.timer);radar.ro&&radar.ro.disconnect()}},
  lyrics:{start(){appView('Song lyrics','');msg(inClaude?'Song recognition and lyrics need the online version of the HUD.':'Tap Listen while a song plays, or Search by name.')},stop(){clearInterval(ly.timer);ly.lines=[];tp.play=false;tp.el=null;try{ly.rec&&ly.rec.state==='recording'&&ly.rec.stop()}catch{}},tap(){if(tp.el)teleToggle()}},
  tele:{start(){appView('Teleprompter','');teleStart(store.get('tele','Welcome to the XClaude teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.'),'Teleprompter')},stop(){tp.play=false;tp.el=null;cancelAnimationFrame(tp.raf)},tap:teleToggle,swipe(d){teleSpeed(d<0?10:-10)}},
+ compass:{start(){appView('Compass','');const v=$('appV');v.innerHTML=dialSVG();dialA=0;drawDial()},stop(){}},
  trans:{start(){appView('Live translation','');trStart()},stop(){trStop()},tap(){tr.on?trStop():trStart()}},
 };
 
@@ -687,13 +707,14 @@ function navBtn(){if(nav.on){stopNav();toast('Navigation stopped');return}typer.
 const MENU={
  main:[['Ask','ask',()=>openMenu('ask')],['Navigate','nav',()=>openMenu('nav'),()=>nav.on||S.spd||S.cmp],[()=>curApp?APPNAME[curApp]:'Apps','apps',()=>openMenu(curApp?'app-'+curApp:'apps'),()=>!!curApp],['Settings','set',openSheet]],
  ask:[[()=>listening?'Listening…':'Talk','talk',talk,()=>listening,1],['Type','type',()=>typeAsk()],['Briefing','sun',()=>ask('Brief me')],['Timer','timer',()=>typeAsk('Set a timer for ')]],
- nav:[[()=>nav.on?'End route':'Directions','nav',navBtn,()=>nav.on],['Speed','spd',()=>speedOn(!S.spd),()=>S.spd,1],['Compass','cmp',()=>compassOn(!S.cmp),()=>S.cmp,1]],
+ nav:[[()=>nav.on?'End route':'Directions','nav',navBtn,()=>nav.on],['Speed','spd',()=>speedOn(!S.spd),()=>S.spd,1],['Compass','cmp',()=>{if(S.cmp&&curApp!=='compass')openApp('compass');else compassOn(!S.cmp)},()=>S.cmp,1]],
  apps:[['Flight radar','plane',()=>openApp('flights')],['Song lyrics','music',()=>openApp('lyrics')],['Look and ask','look',()=>$('cam').click()],['Teleprompter','tele',()=>openApp('tele')],['Live translate','trans',()=>openApp('trans')]],
  'app-flights':[['Closer','zin',()=>{S.range=[10,25,50,100][Math.max(0,[10,25,50,100].indexOf(S.range)-1)];store.set('range2',S.range);radarTick()},null,1],['Wider','zout',()=>{S.range=[10,25,50,100][Math.min(3,[10,25,50,100].indexOf(S.range)+1)];store.set('range2',S.range);radarTick()},null,1],['Close app','x',()=>closeApp()]],
  'app-lyrics':[['Listen','music',lyricsListen,null,1],['Search','type',()=>{typer.mode='lyrics';$('tIn').placeholder='Song and artist';openType()},null,1],['Close app','x',()=>closeApp()]],
  'app-tele':[[()=>tp.play?'Pause':'Play','tele',teleToggle,()=>tp.play,1],['Slower','zout',()=>teleSpeed(-10),null,1],['Faster','zin',()=>teleSpeed(10),null,1],['Edit script','type',teleEdit,null,1],['Close app','x',()=>closeApp()]],
+ 'app-compass':[['Compass off','cmp',()=>compassOn(false)],['Hide dial','x',()=>closeApp()]],
  'app-trans':[[()=>tr.on?'Pause':'Listen','talk',()=>tr.on?trStop():trStart(),()=>tr.on,1],['Swap languages','swap',()=>{const f=S.from,t=S.to;const toCode=[...$('sFrom').options].find(o=>o.textContent===t)?.value;const fromName=[...$('sFrom').options].find(o=>o.value===f)?.textContent;if(toCode&&fromName){S.from=toCode;S.to=fromName;store.set('from',S.from);store.set('to',S.to);const was=tr.on;trStop();if(was)trStart();else appSub(`${t} → ${fromName}`)}},null,1],['Close app','x',()=>closeApp()]]};
-const APPNAME={flights:'Flight radar',lyrics:'Song lyrics',tele:'Teleprompter',trans:'Live translate'};
+const APPNAME={compass:'Compass',flights:'Flight radar',lyrics:'Song lyrics',tele:'Teleprompter',trans:'Live translate'};
 let menu='main',menuT;
 function openMenu(m){menu=m;renderBar();clearTimeout(menuT);if(m!=='main'&&!m.startsWith('app-'))menuT=setTimeout(()=>openMenu('main'),12000)}
 function renderBar(){const bar=$('bar');bar.textContent='';
@@ -723,7 +744,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const tc={x:store.get('curX',.8),y:store.get('curY',.85),lx:0,ly:0,moved:0,t0:0,id:null,hideT:0,hov:null};
 function curEl(){const c=$('cur');c.style.transform=`translate(${tc.x*innerWidth}px,${tc.y*innerHeight}px)`}
 function under(){const x=tc.x*innerWidth,y=tc.y*innerHeight;$('tpad').style.pointerEvents='none';const el=document.elementFromPoint(x,y);$('tpad').style.pointerEvents='';
-  return el&&el.closest&&el.closest('#bar button,.card,#typer button,#typer input,#q,#kb .k')}
+  return el&&el.closest&&el.closest('#bar button,.card,#typer button,#typer input,#q,#kb .k,#teleSheet .btn,#teleTx')}
 function hover(){let el=under();if(el&&el.classList.contains('k')){kbHi(el);el=null}else if(kb.id===null)kbHi(null);if(el!==tc.hov){tc.hov&&tc.hov.classList.remove('hover');tc.hov=el;el&&el.classList.add('hover')}}
 function showCur(){const c=$('cur');clearTimeout(tc.hideT);c.classList.add('show');tc.hideT=setTimeout(()=>{c.classList.remove('show');tc.hov&&tc.hov.classList.remove('hover');tc.hov=null},3500)}
 $('tpad').addEventListener('pointerdown',e=>{if(tc.id!==null)return;tc.id=e.pointerId;tc.lx=e.clientX;tc.ly=e.clientY;tc.moved=0;tc.t0=Date.now();$('tpad').setPointerCapture(e.pointerId);showCur();curEl();hover();$('cur').classList.add('down')});
@@ -731,7 +752,7 @@ $('tpad').addEventListener('pointermove',e=>{if(e.pointerId!==tc.id)return;const
   const v=Math.hypot(dx,dy),g=S.sens*(1+Math.min(v,40)/25);tc.moved+=v;
   tc.x=Math.min(.995,Math.max(.005,tc.x+dx*g/innerWidth));tc.y=Math.min(.995,Math.max(.005,tc.y+dy*g/innerHeight));curEl();showCur();hover()});
 function tEnd(e,cancel){if(e.pointerId!==tc.id)return;tc.id=null;$('cur').classList.remove('down');store.set('curX',tc.x);store.set('curY',tc.y);if(cancel)return;
-  if(tc.moved>12){const el=under();if(el){el.classList.remove('hover');if(el.classList.contains('k')){kbHi(null);kbPress(el.dataset.k)}else if(el.tagName==='INPUT'){if(!S.kb)el.focus()}else el.click()}showCur();return}
+  if(tc.moved>12){const el=under();if(el){el.classList.remove('hover');if(el.classList.contains('k')){kbHi(null);kbPress(el.dataset.k)}else if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){if(el.id==='teleTx')$('telePaste').click();else if(!S.kb)el.focus()}else el.click()}showCur();return}
   if(Date.now()-tc.t0>600){openSheet();return}
   quickTap()}
 $('tpad').addEventListener('pointerup',e=>tEnd(e));$('tpad').addEventListener('pointercancel',e=>tEnd(e,true));
@@ -746,7 +767,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>nav.on&&mini());
 if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 apply();
-if(S.spd)speedOn(true);if(S.cmp)compassOn(true);
+if(S.spd)speedOn(true);if(S.cmp)compassOn(true,true);
 setTimeout(maybeBrief,1500);
 }
 </script>
