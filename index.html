@@ -96,6 +96,15 @@ body.lside #dots{justify-content:flex-start}
 .fa-g{display:grid;grid-template-columns:1fr 1fr;gap:calc(8*var(--k));align-content:start}
 .fa{font:500 calc(22*var(--k))/1.2 Inter,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:calc(8*var(--k));padding:calc(9*var(--k)) calc(12*var(--k));text-align:left;cursor:pointer}
 .fa.hover,.fa:active{border-color:var(--sig);color:var(--sig);background:rgba(111,208,255,.08)}
+.fa-g.big .fa{font-size:calc(30*var(--k));padding:calc(18*var(--k))}.fa-g.one{grid-template-columns:1fr;overflow:auto;max-height:100%}
+.fa.nt{display:flex;justify-content:space-between;gap:calc(12*var(--k))}.fa.nt em{font-style:normal;color:var(--sig);white-space:nowrap}.fa.nt.del{border-color:var(--warn);color:var(--warn)}
+.hx,.gx{width:100%;border-collapse:separate;border-spacing:calc(3*var(--k)) calc(2*var(--k));font:500 calc(18*var(--k))/1 'Chakra Petch',sans-serif;color:var(--ink)}
+.hx th,.gx th{color:var(--dim);font-weight:500;padding:calc(4*var(--k));text-align:center}.gx th:first-child{text-align:left;font:400 calc(18*var(--k))/1 Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.hx td{text-align:center;padding:calc(7*var(--k)) 0;border-radius:3px;background:#0a1a22}
+.l1{background:rgba(111,208,255,.18)!important}.l2{background:rgba(255,200,87,.28)!important}.l3{background:rgba(255,140,60,.45)!important}.l4{background:rgba(255,70,70,.6)!important}
+.gx td{height:calc(12*var(--k));border-radius:2px;background:#0a1a22}.gx td.s{background:none;box-shadow:inset 0 0 0 1px var(--sig)}.gx td.p{background:rgba(111,208,255,.35)}.gx td.h{background:var(--sig)}.gx .now{outline:1px solid var(--ink)}.gx th.now{color:var(--ink);outline:none}
+.hk{display:flex;gap:calc(14*var(--k));margin-top:calc(10*var(--k));font-size:calc(17*var(--k));color:var(--dim);flex-wrap:wrap}.hk span{padding:calc(3*var(--k)) calc(8*var(--k));border-radius:3px}
+.hk.g .s{box-shadow:inset 0 0 0 1px var(--sig)}.hk.g .p{background:rgba(111,208,255,.35)}.hk.g .h{background:var(--sig);color:#000}
 .fa-s{display:flex;flex-direction:column;height:100%;gap:calc(14*var(--k))}
 .fa-n{font:600 calc(60*var(--k))/1 'Chakra Petch',sans-serif;color:var(--sig);text-shadow:0 0 calc(14*var(--k)) rgba(111,208,255,.5)}
 .fa-c{font-size:calc(36*var(--k));line-height:1.3;color:var(--ink)}
@@ -189,7 +198,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-2045</div>
+<div id="ver">XClaude v2026.12.07-2100</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -202,7 +211,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2045 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2100 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -394,7 +403,7 @@ $('kb').addEventListener('pointerdown',e=>{if(kb.id!==null)return;kb.id=e.pointe
 $('kb').addEventListener('pointermove',e=>{if(e.pointerId===kb.id)kbHi(kbAt(e.clientX,e.clientY))});
 $('kb').addEventListener('pointerup',e=>{if(e.pointerId!==kb.id)return;kb.id=null;const el=kb.key;kbHi(null);if(el)kbPress(el.dataset.k)});
 $('kb').addEventListener('pointercancel',e=>{if(e.pointerId===kb.id){kb.id=null;kbHi(null)}});
-function sendType(){const v=$('tIn').value;closeType();if(typer.mode==='nav')startNav(v).then(r=>r.error&&toast(r.error));else if(typer.mode==='lyrics')lyricsSearch(v);else if(typer.mode==='tele'){$('teleTx').value=v;$('teleOk').click()}else ask(v)}
+function sendType(){const v=$('tIn').value;closeType();if(typer.mode==='nav')startNav(v).then(r=>r.error&&toast(r.error));else if(typer.mode==='lyrics')lyricsSearch(v);else if(typer.mode==='note'||typer.mode==='remind')noteAdd(v,typer.mode==='remind');else if(typer.mode==='tele'){$('teleTx').value=v;$('teleOk').click()}else ask(v)}
 const typer={mode:'ask'};
 $('tGo').onclick=sendType;$('tX').onclick=closeType;
 $('tIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendType()}if(e.key==='Escape')closeType()});
@@ -686,15 +695,59 @@ const AID=[
  ['Seizure','Do not hold them down. Put nothing in their mouth.|Move hard or sharp things away. Cushion their head.|Time the seizure.|When it stops, put them in the Recovery position.|Stay with them and reassure them.|Call 999 or 112 if over 5 minutes, a first seizure, injured, or not waking up.'],
  ['Sprain','Rest: stop and take the weight off it.|Ice: cold pack wrapped in cloth, 20 minutes at a time.|Compress: firm, not tight, bandage.|Elevate: raise it above the heart.|Get it checked if they cannot put weight on it.'],
 ].map(([t,b])=>({t,s:b.split('|')}));
-const fa={i:-1,st:0};
-function aidList(){fa.i=-1;appView('First aid','999 · 112 · 911');const v=$('appV');v.textContent='';const g=document.createElement('div');g.className='fa-g';
-  AID.forEach((a,i)=>{const b=document.createElement('button');b.className='fa';b.textContent=a.t;b.onclick=()=>aidOpen(i);g.append(b)});v.append(g);openMenu('app-aid')}
-function aidOpen(i){fa.i=i;fa.st=0;aidDraw();openMenu('app-aidstep')}
-function aidDraw(){const a=AID[fa.i],v=$('appV');appView(a.t,`Step ${fa.st+1} of ${a.s.length}`);v.textContent='';const d=document.createElement('div');d.className='fa-s';
+const FIRE=[
+ ['Fire basics','A fire needs three things: heat, fuel and air. Take one away and it dies.|Check it is allowed and safe. Many parks and dry areas ban open fires.|Pick bare ground or rock. Clear 3 m around it. Keep away from tents, trees and overhanging branches.|Gather everything before you light: a big double handful of tinder, an armful of kindling, then fuel.|Tinder: dry grass, birch bark, pine needles, cotton wool, fine wood shavings.|Kindling: dry dead sticks from pencil-thin up to thumb-thick.|Fuel: dead wood wrist-thick and up. It should snap, not bend.|Keep water or soil nearby to put it out.'],
+ ['Fire lays','Teepee: tinder in the middle, kindling leaning in a cone. Lights fast, burns hot. Best for starting.|Log cabin: build a square of sticks around a small teepee, smaller layers going up. Steady, good for cooking.|Lean-to: push a stick into the ground at an angle over the tinder, lean kindling against it. Good in wind, open side away from the wind.|Star fire: a few big logs pointing into the centre like spokes. Push them in as they burn. Saves fuel overnight.|Platform: on wet or snowy ground, build on a layer of green sticks laid side by side.'],
+ ['Lighting it','Make a tight but airy ball of tinder. Fire needs air.|Shield it from the wind with your body or a log.|Match or lighter: light the tinder from below, on the side the wind blows from.|Ferro rod: hold the striker still on the tinder and pull the rod back hard, so sparks land in it.|When the tinder catches, feed in the thinnest kindling one piece at a time.|Blow gently at the base if it struggles.|Only add bigger wood once the smaller wood is burning well.'],
+ ['Wet weather fire','Look for dead branches still on trees, not on the ground. They stay drier.|Split wet sticks open. The inside is often dry.|Carve feather sticks: shave thin curls down a dry stick but leave them attached.|Birch bark burns even when damp. So do pine resin and fatwood.|Build on a platform so the ground does not soak up the heat.|Make more tinder and kindling than you think you need.|Dry the next lot of wood next to the fire, not in it.'],
+ ['Putting it out','Let it burn down to ash if you can.|Drown it: pour water over all of it, not just the red bits.|Stir the ashes and embers with a stick.|Drown it again.|Feel for heat with the back of your hand held above it. Never touch it.|If it is still warm, repeat. No water? Use soil or sand and stir, but do not just bury it.|Leave no trace: scatter cold ashes and cover the spot.'],
+].map(([t,b])=>({t,s:b.split('|')}));
+const GROWM={Potatoes:{p:[2,3,4],h:[5,6,7,8,9]},Carrots:{s:[2,3,4,5,6],h:[5,6,7,8,9,10]},'Onion sets':{p:[2,3],h:[6,7,8]},Garlic:{p:[9,10],h:[5,6]},Lettuce:{s:[2,3,4,5,6,7],h:[4,5,6,7,8,9]},Peas:{s:[2,3,4,5],h:[5,6,7,8]},'Runner beans':{s:[4,5],h:[6,7,8,9]},Tomatoes:{s:[1,2,3],p:[4,5],h:[6,7,8,9]},Courgettes:{s:[3,4],p:[4,5],h:[6,7,8,9]},Beetroot:{s:[3,4,5,6],h:[5,6,7,8,9]},Spinach:{s:[2,3,4,5,6,7,8],h:[3,4,5,6,7,8,9,10]},Kale:{s:[3,4,5],p:[5,6],h:[8,9,10,11,0,1]},Radish:{s:[2,3,4,5,6,7,8],h:[3,4,5,6,7,8,9]},Leeks:{s:[2,3],p:[5,6],h:[9,10,11,0,1,2]}};
+const GUIDE=[{g:'First aid',items:AID},{g:'Fire',items:FIRE},{g:'Charts',items:[{t:'Heat and humidity',chart:'heat'},{t:'Growing calendar',chart:'grow'}]}];
+const fa={g:-1,i:-1,st:0};
+function faBtns(list,fn,cls){const v=$('appV');v.textContent='';const g=document.createElement('div');g.className='fa-g'+(cls?' '+cls:'');
+  list.forEach((t,i)=>{const b=document.createElement('button');b.className='fa';b.textContent=t;b.onclick=()=>fn(i);g.append(b)});v.append(g)}
+function aidMenu(){return fa.g<0?'app-aid':fa.i<0||GUIDE[fa.g].items[fa.i].chart?'app-aidlist':'app-aidstep'}
+function aidList(){fa.g=-1;fa.i=-1;appView('Field guide','offline');faBtns(GUIDE.map(x=>x.g),aidGroup,'big');openMenu('app-aid')}
+function aidGroup(g){fa.g=g;fa.i=-1;appView(GUIDE[g].g,g===0?'999 · 112 · 911':'');faBtns(GUIDE[g].items.map(x=>x.t),aidOpen);openMenu('app-aidlist')}
+function aidOpen(i){fa.i=i;fa.st=0;const it=GUIDE[fa.g].items[i];if(it.chart){it.chart==='heat'?heatChart():growChart();openMenu('app-aidlist')}else{aidDraw();openMenu('app-aidstep')}}
+function aidDraw(){const a=GUIDE[fa.g].items[fa.i],v=$('appV');appView(a.t,`Step ${fa.st+1} of ${a.s.length}`);v.textContent='';const d=document.createElement('div');d.className='fa-s';
   const n=document.createElement('div');n.className='fa-n';n.textContent=fa.st+1;const c=document.createElement('div');c.className='fa-c';c.textContent=a.s[fa.st];d.append(n,c);
   if(fa.st+1<a.s.length){const x=document.createElement('div');x.className='fa-x';x.textContent='Next: '+a.s[fa.st+1];d.append(x)}
   const bar=document.createElement('div');bar.className='fa-p';bar.innerHTML=a.s.map((_,k)=>`<i class="${k<=fa.st?'on':''}"></i>`).join('');d.append(bar);v.append(d)}
-function aidStep(d){if(fa.i<0)return;const n=AID[fa.i].s.length;fa.st=Math.max(0,Math.min(n-1,fa.st+d));aidDraw()}
+function aidStep(d){if(fa.g<0||fa.i<0)return;const it=GUIDE[fa.g].items[fa.i];if(it.chart)return;fa.st=Math.max(0,Math.min(it.s.length-1,fa.st+d));aidDraw()}
+function heatIdx(c,rh){const T=c*9/5+32;let hi=.5*(T+61+(T-68)*1.2+rh*.094);
+  if(hi>=80)hi=-42.379+2.04901523*T+10.14333127*rh-.22475541*T*rh-.00683783*T*T-.05481717*rh*rh+.00122874*T*T*rh+.00085282*T*rh*rh-.00000199*T*T*rh*rh;return (hi-32)*5/9}
+function heatChart(){appView('Heat and humidity','feels-like °C');const ts=[26,28,30,32,34,36,38,40,42],hs=[40,50,60,70,80,90,100];
+  const lv=x=>x>=54?4:x>=41?3:x>=32?2:x>=27?1:0;let h='<table class="hx"><tr><th>RH \\ °C</th>'+ts.map(t=>`<th>${t}</th>`).join('')+'</tr>';
+  for(const rh of hs){h+=`<tr><th>${rh}%</th>`+ts.map(t=>{const x=heatIdx(t,rh);return `<td class="l${lv(x)}">${x>=60?'60+':Math.round(x)}</td>`}).join('')+'</tr>'}
+  h+='</table><div class="hk"><span class="l1">Caution</span><span class="l2">Extreme caution</span><span class="l3">Danger</span><span class="l4">Extreme danger</span></div><div class="fa-x">Air temperature across, humidity down. The number is how hot it feels. Rest, drink water and find shade as it climbs.</div>';$('appV').innerHTML=h}
+function growChart(){appView('Growing calendar','UK timings');const M='JFMAMJJASOND',now=new Date().getMonth();
+  let h='<table class="gx"><tr><th></th>'+[...M].map((m,i)=>`<th class="${i===now?'now':''}">${m}</th>`).join('')+'</tr>';
+  for(const k in GROWM){const g=GROWM[k];h+=`<tr><th>${k}</th>`+[...M].map((_,i)=>{const c=(g.h||[]).includes(i)?'h':(g.p||[]).includes(i)?'p':(g.s||[]).includes(i)?'s':'';return `<td class="${c}${i===now?' now':''}"></td>`}).join('')+'</tr>'}
+  h+='</table><div class="hk g"><span class="s">Sow</span><span class="p">Plant out</span><span class="h">Harvest</span></div>';$('appV').innerHTML=h}
+
+/* Notes: quick notes and reminders. "at 18:30" or "in 20 min" in the text sets a reminder card. */
+let notes=store.get('notes',[]),noteDel=null;
+function notesDraw(){appView('Notes',notes.length?`${notes.length} saved`:'');const v=$('appV');v.textContent='';
+  if(!notes.length){v.innerHTML='<div class="msg">No notes yet. Use New note or New reminder.</div>';return}
+  const g=document.createElement('div');g.className='fa-g one';
+  for(const n of notes){const b=document.createElement('button');b.className='fa nt'+(noteDel===n.id?' del':'');
+    const when=n.at?new Date(n.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
+    b.innerHTML='';const t=document.createElement('span');t.textContent=noteDel===n.id?'Tap again to delete':n.t;b.append(t);
+    if(when&&noteDel!==n.id){const w=document.createElement('em');w.textContent=(n.at<Date.now()?'was ':'⏰ ')+when;b.append(w)}
+    b.onclick=()=>{if(noteDel===n.id){notes=notes.filter(x=>x.id!==n.id);store.set('notes',notes);noteDel=null}else noteDel=n.id;notesDraw()};g.append(b)}
+  v.append(g)}
+function noteParse(t){let at=null,m;
+  if(m=/\bin\s+(\d+)\s*(m|mins?|minutes?|h|hrs?|hours?)\b/i.exec(t)){at=Date.now()+(+m[1])*(/^h/i.test(m[2])?3600e3:60e3)}
+  else if(m=/\bat\s+(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b/i.exec(t)){let h=+m[1];const mi=+(m[2]||0),ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;
+    if(h<24&&mi<60){const d=new Date();d.setHours(h,mi,0,0);if(d<=Date.now())d.setDate(d.getDate()+1);at=+d}else m=null}
+  const label=m?t.replace(m[0],'').replace(/\s{2,}/g,' ').trim()||'Reminder':t.trim();return {label,at}}
+function noteAdd(text,remind){text=(text||'').trim();if(!text)return;const {label,at}=noteParse(text);
+  if(remind&&!at)toast("Add a time like 'at 18:30' or 'in 20 min'. Saved as a note.");
+  notes.unshift({id:Date.now(),t:at?label:text,at});store.set('notes',notes);if(at){addCard(label,at,true);toast('Reminder set for '+new Date(at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}
+  if(curApp!=='notes')openApp('notes');else{notesDraw();openMenu('app-notes')}}
+function noteNew(remind){typer.mode=remind?'remind':'note';$('tIn').placeholder=remind?'e.g. call mum at 18:30 / in 20 min':'New note';openType()}
 
 /* Live translation: listen continuously, translate each finished phrase with Claude */
 const tr={on:false,rec:null,items:[],buf:''};
@@ -720,6 +773,7 @@ const APPS={
    stop(){clearInterval(radar.timer);radar.ro&&radar.ro.disconnect()}},
  lyrics:{start(){appView('Song lyrics','');msg(inClaude?'Song recognition and lyrics need the online version of the HUD.':'Tap Listen while a song plays, or Search by name.')},stop(){clearInterval(ly.timer);ly.lines=[];tp.play=false;tp.el=null;try{ly.rec&&ly.rec.state==='recording'&&ly.rec.stop()}catch{}},tap(){if(tp.el)teleToggle()}},
  aid:{start:aidList,stop(){},tap(){aidStep(1)},swipe(d){aidStep(d<0?1:-1)}},
+ notes:{start(){noteDel=null;notesDraw()},stop(){noteDel=null}},
  tele:{start(){appView('Teleprompter','');teleStart(store.get('tele','Welcome to the XClaude teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.'),'Teleprompter')},stop(){tp.play=false;tp.el=null;cancelAnimationFrame(tp.raf)},tap:teleToggle,swipe(d){teleSpeed(d<0?10:-10)}},
  compass:{start(){appView('Compass','');const v=$('appV');v.innerHTML=dialSVG();dialA=0;drawDial()},stop(){}},
  trans:{start(){appView('Live translation','');trStart()},stop(){trStop()},tap(){tr.on?trStop():trStart()}},
@@ -739,23 +793,26 @@ const IC={ask:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',talk:'<path d=
  plane:'<path d="M21 15v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5.5z"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
  tele:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',trans:'<path d="M4 5h8M8 3v2M5.5 5c1 3 3.5 6 6.5 7M10.5 5C9.5 9 7 12 4 13"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
  aid:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/>',next:'<path d="M9 5l7 7-7 7"/>',
+ note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
  zin:'<path d="M12 5v14M5 12h14"/>',zout:'<path d="M5 12h14"/>',swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>'};
 function typeAsk(pre){typer.mode='ask';$('tIn').placeholder='Ask Claude…';openType();if(pre){$('tIn').value=pre;if(S.kb)kbDraw();else $('tIn').setSelectionRange(pre.length,pre.length)}}
 function navBtn(){if(nav.on){stopNav();toast('Navigation stopped');return}typer.mode='nav';$('tIn').placeholder='Where to?';openType()}
 /* four categories, each opening sub-buttons; Back returns. [label, icon, action, isOn?, staysOpen?] */
 const MENU={
- main:[['Ask','ask',()=>openMenu('ask')],['Navigate','nav',()=>openMenu('nav'),()=>nav.on||S.spd||S.cmp],[()=>curApp?APPNAME[curApp]:'Apps','apps',()=>openMenu(curApp?(curApp==='aid'&&fa.i>=0?'app-aidstep':'app-'+curApp):'apps'),()=>!!curApp],['Settings','set',openSheet]],
+ main:[['Ask','ask',()=>openMenu('ask')],['Navigate','nav',()=>openMenu('nav'),()=>nav.on||S.spd||S.cmp],[()=>curApp?APPNAME[curApp]:'Apps','apps',()=>openMenu(curApp?(curApp==='aid'?aidMenu():'app-'+curApp):'apps'),()=>!!curApp],['Settings','set',openSheet]],
  ask:[[()=>listening?'Listening…':'Talk','talk',talk,()=>listening,1],['Type','type',()=>typeAsk()],['Briefing','sun',()=>ask('Brief me')],['Timer','timer',()=>typeAsk('Set a timer for ')]],
  nav:[[()=>nav.on?'End route':'Directions','nav',navBtn,()=>nav.on],['Speed','spd',()=>speedOn(!S.spd),()=>S.spd,1],['Compass','cmp',()=>{if(S.cmp&&curApp!=='compass')openApp('compass');else compassOn(!S.cmp)},()=>S.cmp,1]],
- apps:[['Flight radar','plane',()=>openApp('flights')],['Song lyrics','music',()=>openApp('lyrics')],['Look and ask','look',()=>$('cam').click()],['Teleprompter','tele',()=>openApp('tele')],['Live translate','trans',()=>openApp('trans')],['First aid','aid',()=>openApp('aid')]],
+ apps:[['Flight radar','plane',()=>openApp('flights')],['Song lyrics','music',()=>openApp('lyrics')],['Look and ask','look',()=>$('cam').click()],['Teleprompter','tele',()=>openApp('tele')],['Live translate','trans',()=>openApp('trans')],['Field guide','aid',()=>openApp('aid')],['Notes','note',()=>openApp('notes')]],
  'app-flights':[['Closer','zin',()=>{S.range=[10,25,50,100][Math.max(0,[10,25,50,100].indexOf(S.range)-1)];store.set('range2',S.range);radarTick()},null,1],['Wider','zout',()=>{S.range=[10,25,50,100][Math.min(3,[10,25,50,100].indexOf(S.range)+1)];store.set('range2',S.range);radarTick()},null,1],['Close app','x',()=>closeApp()]],
  'app-lyrics':[['Listen','music',lyricsListen,null,1],['Search','type',()=>{typer.mode='lyrics';$('tIn').placeholder='Song and artist';openType()},null,1],['Close app','x',()=>closeApp()]],
  'app-tele':[[()=>tp.play?'Pause':'Play','tele',teleToggle,()=>tp.play,1],['Slower','zout',()=>teleSpeed(-10),null,1],['Faster','zin',()=>teleSpeed(10),null,1],['Edit script','type',teleEdit,null,1],['Close app','x',()=>closeApp()]],
  'app-aid':[['Close app','x',()=>closeApp()]],
- 'app-aidstep':[['Next step','next',()=>aidStep(1),null,1],['Previous step','back',()=>aidStep(-1),null,1],['All topics','apps',aidList,null,1],['Close app','x',()=>closeApp()]],
+ 'app-aidlist':[['Sections','apps',aidList,null,1],['Close app','x',()=>closeApp()]],
+ 'app-notes':[['New note','type',()=>noteNew(false)],['New reminder','timer',()=>noteNew(true)],['Close app','x',()=>closeApp()]],
+ 'app-aidstep':[['Next step','next',()=>aidStep(1),null,1],['Previous step','back',()=>aidStep(-1),null,1],['Topics','apps',()=>aidGroup(fa.g),null,1],['Close app','x',()=>closeApp()]],
  'app-compass':[['Compass off','cmp',()=>compassOn(false)],['Hide dial','x',()=>closeApp()]],
  'app-trans':[[()=>tr.on?'Pause':'Listen','talk',()=>tr.on?trStop():trStart(),()=>tr.on,1],['Swap languages','swap',()=>{const f=S.from,t=S.to;const toCode=[...$('sFrom').options].find(o=>o.textContent===t)?.value;const fromName=[...$('sFrom').options].find(o=>o.value===f)?.textContent;if(toCode&&fromName){S.from=toCode;S.to=fromName;store.set('from',S.from);store.set('to',S.to);const was=tr.on;trStop();if(was)trStart();else appSub(`${t} → ${fromName}`)}},null,1],['Close app','x',()=>closeApp()]]};
-const APPNAME={aid:'First aid',compass:'Compass',flights:'Flight radar',lyrics:'Song lyrics',tele:'Teleprompter',trans:'Live translate'};
+const APPNAME={aid:'Field guide',notes:'Notes',compass:'Compass',flights:'Flight radar',lyrics:'Song lyrics',tele:'Teleprompter',trans:'Live translate'};
 let menu='main',menuT;
 function openMenu(m){menu=m;renderBar();clearTimeout(menuT);if(m!=='main'&&!m.startsWith('app-'))menuT=setTimeout(()=>openMenu('main'),12000)}
 function renderBar(){const bar=$('bar');bar.textContent='';
