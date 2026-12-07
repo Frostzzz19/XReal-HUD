@@ -1,4 +1,4 @@
-# XClaude
+# XClaude HUD
 
 _An unofficial personal project. Not made by, endorsed by or affiliated with XREAL or Anthropic._
 
