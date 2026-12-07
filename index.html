@@ -203,7 +203,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-2230</div>
+<div id="ver">XClaude v2026.12.07-2235</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -216,7 +216,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2230 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2235 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -815,7 +815,7 @@ function navBtn(){if(nav.on){stopNav();toast('Navigation stopped');return}typer.
 const MENU={
  main:[['Ask','ask',()=>openMenu('ask')],['Navigate','nav',()=>openMenu('nav'),()=>nav.on||S.spd||S.cmp],[()=>curApp?APPNAME[curApp]:'Apps','apps',()=>openMenu(curApp?(curApp==='aid'?aidMenu():'app-'+curApp):'apps'),()=>!!curApp],['Settings','set',openSheet]],
  ask:[[()=>listening?'Listening…':'Talk','talk',talk,()=>listening,1],['Type','type',()=>typeAsk()],['Briefing','sun',()=>ask('Brief me')],['Timer','timer',()=>typeAsk('Set a timer for ')]],
- nav:[[()=>nav.on?'End route':'Directions','nav',navBtn,()=>nav.on],['Speed','spd',()=>speedOn(!S.spd),()=>S.spd,1],['Compass','cmp',()=>{if(S.cmp&&curApp!=='compass')openApp('compass');else compassOn(!S.cmp)},()=>S.cmp,1]],
+ nav:[[()=>nav.on?'End route':'Directions','nav',navBtn,()=>nav.on],['Speed','spd',()=>speedOn(!S.spd),()=>S.spd,1],['Compass','cmp',()=>{if(S.cmp)openApp('compass');else compassOn(true)},()=>S.cmp,1]],
  apps:[['Flight radar','plane',()=>openApp('flights')],['Song lyrics','music',()=>openApp('lyrics')],['Look and ask','look',()=>$('cam').click()],['Teleprompter','tele',()=>openApp('tele')],['Live translate','trans',()=>openApp('trans')],['Field guide','aid',()=>openApp('aid')],['Notes','note',()=>openApp('notes')]],
  'app-flights':[['Closer','zin',()=>{S.range=[10,25,50,100][Math.max(0,[10,25,50,100].indexOf(S.range)-1)];store.set('range2',S.range);radarTick()},null,1],['Wider','zout',()=>{S.range=[10,25,50,100][Math.min(3,[10,25,50,100].indexOf(S.range)+1)];store.set('range2',S.range);radarTick()},null,1],['Close app','x',()=>closeApp()]],
  'app-lyrics':[['Listen','music',lyricsListen,null,1],['Search','type',()=>{typer.mode='lyrics';$('tIn').placeholder='Song and artist';openType()},null,1],['Close app','x',()=>closeApp()]],
