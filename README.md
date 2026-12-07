@@ -1,10 +1,12 @@
-# Halo HUD
+# XClaude
+
+_An unofficial personal project. Not made by, endorsed by or affiliated with XREAL or Anthropic._
 
 A see-through heads-up display for XREAL glasses (made for the xbx A01). Black is transparent in the glasses, so only one light-blue column on the right lights up: clock, turn-by-turn directions and a Claude chat.
 
 ## Use it
 1. Plug the glasses into your iPhone (USB-C) or Windows PC. They act as a mirrored or second screen in normal 2D mode.
-2. iPhone: open the site in Safari, tap Share › Add to Home Screen, then open Halo HUD from the home screen and turn the phone sideways.
+2. iPhone: open the site in Safari, tap Share › Add to Home Screen, then open XClaude from the home screen and turn the phone sideways.
    Windows: open the site in Edge or Chrome, drag the window to the glasses display, press F11.
 3. Press and hold the black left side of the screen (or press S) to open Setup and paste an Anthropic API key from https://console.anthropic.com. The key is kept only in that browser's local storage, never in this repository.
 

@@ -1,6 +1,6 @@
 {
-  "name": "Halo HUD",
-  "short_name": "Halo HUD",
+  "name": "XClaude",
+  "short_name": "XClaude",
   "description": "See-through heads-up display for XREAL glasses with Claude and turn-by-turn directions.",
   "start_url": "./",
   "scope": "./",

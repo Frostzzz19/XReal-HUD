@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="XClaude">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>Halo HUD</title>
+<title>XClaude</title>
 <meta name="claude:search" content="A see-through heads-up display for XREAL glasses: a pure black screen with one light-blue column of readouts on the right edge, holding a clock with weather, a speedometer and compass, timer cards, a Claude chat panel, turn-by-turn directions, and apps for flight radar, song lyrics, look-and-ask photos, a teleprompter and live translation. The rest of the view stays clear, and the empty side of the phone works as a touchpad. Similar to smart-glasses HUDs and sci-fi helmet displays.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -109,6 +110,7 @@ body.min #ai,body.min #bar{visibility:hidden}
 #toast{position:absolute;right:calc(72*var(--k));bottom:calc(120*var(--k));font-size:calc(26*var(--k));color:var(--warn);opacity:0;transition:opacity .3s;white-space:nowrap;text-shadow:none}
 body.lside #toast{right:auto;left:calc(72*var(--k))}
 #toast.show{opacity:1}
+#ver{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));font:500 10px/1 Inter,sans-serif;color:#3d5f73;letter-spacing:.02em;pointer-events:none;z-index:4}
 /* full-screen sheets: setup and typing show to both eyes on purpose */
 .sheet{position:fixed;inset:0;z-index:10;background:#000;display:none;overflow:auto;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left));touch-action:pan-y;user-select:text;-webkit-user-select:text}
 .sheet.open{display:block}
@@ -146,6 +148,7 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
+<div id="ver">XClaude v2026.12.07-1910</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -157,7 +160,7 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>Halo HUD setup</h2><p style="margin:0 0 6px">Version 2026-12-07 · 19:05</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-1910 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -580,7 +583,7 @@ function teleLoop(){cancelAnimationFrame(tp.raf);tp.last=performance.now();const
     if(-tp.y>tp.el.scrollHeight){tp.play=false;appSub('end');renderBar();return}tp.raf=requestAnimationFrame(step)};tp.raf=requestAnimationFrame(step)}
 function teleToggle(){if(!tp.el)return;tp.play=!tp.play;appSub(tp.play?'':'paused');if(tp.play)teleLoop();renderBar()}
 function teleSpeed(d){tp.speed=Math.max(10,Math.min(160,tp.speed+d));store.set('tpSpeed',tp.speed);toast(`Scroll speed ${tp.speed}`)}
-function teleEdit(){$('teleTx').value=store.get('tele','Welcome to the Halo teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.');$('teleSheet').classList.add('open')}
+function teleEdit(){$('teleTx').value=store.get('tele','Welcome to the XClaude teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.');$('teleSheet').classList.add('open')}
 $('teleOk').onclick=()=>{store.set('tele',$('teleTx').value);$('teleSheet').classList.remove('open');if(curApp!=='tele')openApp('tele');else teleStart($('teleTx').value,'Teleprompter')};
 $('teleX').onclick=()=>$('teleSheet').classList.remove('open');
 
@@ -607,7 +610,7 @@ const APPS={
  flights:{start(){appView('Flight radar','');$('appV').innerHTML='<canvas id="rad"></canvas>';radar.ro=new ResizeObserver(drawRadar);radar.ro.observe($('appV'));radarTick();radar.timer=setInterval(radarTick,inClaude?2000:12000)},
    stop(){clearInterval(radar.timer);radar.ro&&radar.ro.disconnect()}},
  lyrics:{start(){appView('Song lyrics','');msg(inClaude?'Song recognition and lyrics need the online version of the HUD.':'Tap Listen while a song plays, or Search by name.')},stop(){clearInterval(ly.timer);ly.lines=[];tp.play=false;tp.el=null;try{ly.rec&&ly.rec.state==='recording'&&ly.rec.stop()}catch{}},tap(){tp.el?teleToggle():lyricsListen()}},
- tele:{start(){appView('Teleprompter','');teleStart(store.get('tele','Welcome to the Halo teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.'),'Teleprompter')},stop(){tp.play=false;tp.el=null;cancelAnimationFrame(tp.raf)},tap:teleToggle,swipe(d){teleSpeed(d<0?10:-10)}},
+ tele:{start(){appView('Teleprompter','');teleStart(store.get('tele','Welcome to the XClaude teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.'),'Teleprompter')},stop(){tp.play=false;tp.el=null;cancelAnimationFrame(tp.raf)},tap:teleToggle,swipe(d){teleSpeed(d<0?10:-10)}},
  trans:{start(){appView('Live translation','');trStart()},stop(){trStop()},tap(){tr.on?trStop():trStart()}},
 };
 
