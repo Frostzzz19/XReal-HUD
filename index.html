@@ -39,9 +39,9 @@ body.lside #col::before{left:auto;right:calc(-26*var(--k))}
 #pad{position:fixed;top:0;bottom:0;left:0;right:calc(var(--colw)*var(--k) + 110*var(--k));z-index:5}
 body.lside #pad{left:calc(var(--colw)*var(--k) + 110*var(--k));right:0}
 #tpad{position:fixed;inset:0;z-index:6;display:none;touch-action:none}body.trackpad #tpad{display:block}body.trackpad #pad{display:none}
-#cur{position:fixed;left:0;top:0;z-index:7;width:calc(34*var(--k) + 10px);height:calc(34*var(--k) + 10px);margin:calc(-17*var(--k) - 5px) 0 0 calc(-17*var(--k) - 5px);border-radius:50%;
-border:3px solid var(--sig);box-shadow:0 0 12px rgba(111,208,255,.7),inset 0 0 8px rgba(111,208,255,.4);pointer-events:none;opacity:0;transition:opacity .4s}
-#cur::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--sig)}
+#cur{position:fixed;left:0;top:0;z-index:9;width:calc(34*var(--k) + 10px);height:calc(34*var(--k) + 10px);margin:calc(-17*var(--k) - 5px) 0 0 calc(-17*var(--k) - 5px);border-radius:50%;
+border:3px solid #e3f5ff;box-shadow:0 0 0 2px #000,0 0 12px rgba(111,208,255,.8),inset 0 0 0 2px #000;pointer-events:none;opacity:0;transition:opacity .4s}
+#cur::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#e3f5ff;box-shadow:0 0 0 2px #000}
 #cur.show{opacity:1;transition:none}#cur.down{transform:scale(.8)}
 body.trackpad #typer{z-index:5}#typer .hover{outline:2px solid var(--sig);outline-offset:2px;box-shadow:0 0 18px rgba(111,208,255,.5)}
 #bar button.hover,.card.hover{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig),0 0 18px rgba(111,208,255,.5)}
@@ -57,7 +57,7 @@ body.trackpad #typer{z-index:5}#typer .hover{outline:2px solid var(--sig);outlin
 #orb .a{opacity:.35}#orb .c{fill:var(--sig);stroke:none;opacity:.5}
 body.listening #orb .a,body.thinking #orb .a{opacity:1;animation:spin 1.6s linear infinite}body.thinking #orb .b{animation:spin 1s linear infinite reverse}
 body.listening #orb .c{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:1;transform:scale(1.4)}}
-#clock{overflow:visible}#ai{position:relative}#q{padding-right:calc(60*var(--k))}
+#clock{overflow:visible}#ai{position:relative}#ai #orb{top:calc(26*var(--k));right:calc(40*var(--k))}#q{padding-right:calc(80*var(--k))}
 #clock{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(24*var(--k))}
 body.lside #clock{flex-direction:row-reverse}
 #ct{text-align:right}body.lside #ct{text-align:left}
@@ -98,7 +98,8 @@ body.lside #dots{justify-content:flex-start}
 .tr .o{font-size:calc(24*var(--k));color:var(--dim)}.tr .x{font-size:calc(34*var(--k));line-height:1.3}
 .card{cursor:pointer}
 #ai{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
-#q{font-size:calc(24*var(--k));color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#q{display:block;width:100%;text-align:left;font:500 calc(26*var(--k))/1.2 Inter,sans-serif;color:var(--ink);background:rgba(111,208,255,.06);border:calc(2*var(--k)) solid var(--line);border-radius:calc(14*var(--k));padding:calc(16*var(--k)) calc(22*var(--k));min-height:max(44px,calc(72*var(--k)));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;text-shadow:inherit}
+#q:focus-visible,#q.hover{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig),0 0 18px rgba(111,208,255,.5)}
 #q::before{content:"› ";color:var(--sig)}
 #a{font-size:calc(32*var(--k));line-height:1.35;min-height:0;overflow:hidden;margin-top:calc(8*var(--k));
 -webkit-mask:linear-gradient(transparent,#000 calc(40*var(--k)));mask:linear-gradient(transparent,#000 calc(40*var(--k)));display:flex;flex-direction:column-reverse}
@@ -171,11 +172,11 @@ font:500 clamp(13px,3.4vh,20px)/1 Inter,sans-serif;color:var(--ink);background:#
     <div id="navtop"><div id="arrow"></div><div><div id="dist" class="num">—</div><div id="instr"></div></div></div>
     <div id="navbot"><div id="eta"></div><canvas id="mini"></canvas></div></div>
   <div id="app" class="box"><div id="appT"><span id="appN"></span><span id="appS"></span></div><div id="appV"></div></div>
-  <div id="ai" class="box"><svg id="orb" viewBox="0 0 40 40" aria-hidden="true"><circle class="a" cx="20" cy="20" r="17" stroke-width="2" stroke-dasharray="30 8 12 8"/><circle class="b" cx="20" cy="20" r="11" stroke-width="1.5" stroke-dasharray="20 6"/><circle class="c" cx="20" cy="20" r="4"/></svg><div id="q">Ask me anything</div><div id="a"><span id="aText"></span></div></div>
+  <div id="ai" class="box"><svg id="orb" viewBox="0 0 40 40" aria-hidden="true"><circle class="a" cx="20" cy="20" r="17" stroke-width="2" stroke-dasharray="30 8 12 8"/><circle class="b" cx="20" cy="20" r="11" stroke-width="1.5" stroke-dasharray="20 6"/><circle class="c" cx="20" cy="20" r="4"/></svg><button id="q" type="button">Ask me anything</button><div id="a"><span id="aText"></span></div></div>
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-1940</div>
+<div id="ver">XClaude v2026.12.07-1950</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -188,7 +189,7 @@ font:500 clamp(13px,3.4vh,20px)/1 Inter,sans-serif;color:var(--ink);background:#
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-1940 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-1950 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -702,6 +703,7 @@ function renderBar(){const bar=$('bar');bar.textContent='';
     b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span></span>`;b.querySelector('span').textContent=typeof lab==='function'?lab():lab;
     b.onclick=()=>{const m0=menu;fn();if(menu!==m0)return;if(menu!=='main'&&ic!=='back'&&!stay&&!(menu==='nav'&&ic==='nav'))openMenu('main');else if(menu!=='main')openMenu(menu)};bar.append(b)}}
 renderBar();barReady=true;
+$('q').onclick=()=>typeAsk();
 let sx=0,sy=0,st0=0;
 $('pad').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st0=Date.now()});
 $('pad').addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy,ad=Math.max(Math.abs(dx),Math.abs(dy));
@@ -721,15 +723,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const tc={x:store.get('curX',.8),y:store.get('curY',.85),lx:0,ly:0,moved:0,t0:0,id:null,hideT:0,hov:null};
 function curEl(){const c=$('cur');c.style.transform=`translate(${tc.x*innerWidth}px,${tc.y*innerHeight}px)`}
 function under(){const x=tc.x*innerWidth,y=tc.y*innerHeight;$('tpad').style.pointerEvents='none';const el=document.elementFromPoint(x,y);$('tpad').style.pointerEvents='';
-  return el&&el.closest&&el.closest('#bar button,.card,#typer button,#typer input')}
-function hover(){const el=under();if(el!==tc.hov){tc.hov&&tc.hov.classList.remove('hover');tc.hov=el;el&&el.classList.add('hover')}}
+  return el&&el.closest&&el.closest('#bar button,.card,#typer button,#typer input,#q,#kb .k')}
+function hover(){let el=under();if(el&&el.classList.contains('k')){kbHi(el);el=null}else if(kb.id===null)kbHi(null);if(el!==tc.hov){tc.hov&&tc.hov.classList.remove('hover');tc.hov=el;el&&el.classList.add('hover')}}
 function showCur(){const c=$('cur');clearTimeout(tc.hideT);c.classList.add('show');tc.hideT=setTimeout(()=>{c.classList.remove('show');tc.hov&&tc.hov.classList.remove('hover');tc.hov=null},3500)}
 $('tpad').addEventListener('pointerdown',e=>{if(tc.id!==null)return;tc.id=e.pointerId;tc.lx=e.clientX;tc.ly=e.clientY;tc.moved=0;tc.t0=Date.now();$('tpad').setPointerCapture(e.pointerId);showCur();curEl();hover();$('cur').classList.add('down')});
 $('tpad').addEventListener('pointermove',e=>{if(e.pointerId!==tc.id)return;const dx=e.clientX-tc.lx,dy=e.clientY-tc.ly;tc.lx=e.clientX;tc.ly=e.clientY;
   const v=Math.hypot(dx,dy),g=S.sens*(1+Math.min(v,40)/25);tc.moved+=v;
   tc.x=Math.min(.995,Math.max(.005,tc.x+dx*g/innerWidth));tc.y=Math.min(.995,Math.max(.005,tc.y+dy*g/innerHeight));curEl();showCur();hover()});
 function tEnd(e,cancel){if(e.pointerId!==tc.id)return;tc.id=null;$('cur').classList.remove('down');store.set('curX',tc.x);store.set('curY',tc.y);if(cancel)return;
-  if(tc.moved>12){const el=under();if(el){el.classList.remove('hover');if(el.tagName==='INPUT'){if(!S.kb)el.focus()}else el.click()}showCur();return}
+  if(tc.moved>12){const el=under();if(el){el.classList.remove('hover');if(el.classList.contains('k')){kbHi(null);kbPress(el.dataset.k)}else if(el.tagName==='INPUT'){if(!S.kb)el.focus()}else el.click()}showCur();return}
   if(Date.now()-tc.t0>600){openSheet();return}
   quickTap()}
 $('tpad').addEventListener('pointerup',e=>tEnd(e));$('tpad').addEventListener('pointercancel',e=>tEnd(e,true));
