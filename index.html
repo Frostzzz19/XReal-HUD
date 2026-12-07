@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Halo HUD</title>
+<meta name="claude:search" content="A see-through heads-up display for XREAL glasses: a pure black screen with one light-blue column of readouts on the right edge, holding a clock with weather, a speedometer and compass, timer cards, a Claude chat panel, turn-by-turn directions, and apps for flight radar, song lyrics, look-and-ask photos, a teleprompter and live translation. The rest of the view stays clear, and the empty side of the phone works as a touchpad. Similar to smart-glasses HUDs and sci-fi helmet displays.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet instrument; glanceable, nothing decorative
+   IDEA: a helmet combiner glass: light only where information is, black (= see-through) everywhere else
+   PICTURE: the HUD itself; one bracketed column of readouts down the right edge, the rest of the view left empty
+   COLOUR and TYPE: pure black ground, pale ice-blue ink, one light-blue signal with a soft glow, amber for warnings; Chakra Petch numerals, Inter text
+   LAYOUT: 1920x1080 design units scaled to the frame; a single right-hand column (clock, route, Claude, buttons), mirrored for the left side */
+:root{color-scheme:dark;--bg:#000;--ink:#e3f5ff;--dim:#7fa8c2;--sig:#6fd0ff;--line:#173a4d;--warn:#ffc857;--scale:1;--glow:1;--colw:760;
+--k:calc(min(100vw / 1920, 100vh / 1080) * var(--scale))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;font:400 16px/1.45 Inter,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;overflow:hidden}
+#hud{position:absolute;inset:0;opacity:var(--glow);text-shadow:0 0 calc(10*var(--k)) rgba(111,208,255,.45)}
+#col{position:absolute;top:calc(56*var(--k) + env(safe-area-inset-top));bottom:calc(36*var(--k) + env(safe-area-inset-bottom));right:calc(72*var(--k) + env(safe-area-inset-right));
+width:calc(var(--colw)*var(--k));display:flex;flex-direction:column;gap:calc(26*var(--k))}
+body.lside #col{right:auto;left:calc(72*var(--k) + env(safe-area-inset-left))}
+#col::before{content:"";position:absolute;top:calc(10*var(--k));bottom:calc(10*var(--k));left:calc(-26*var(--k));width:calc(2*var(--k));
+background:linear-gradient(transparent,var(--sig) 15%,var(--sig) 85%,transparent);opacity:.35}
+body.lside #col::before{left:auto;right:calc(-26*var(--k))}
+#pad{position:fixed;top:0;bottom:0;left:0;right:calc(var(--colw)*var(--k) + 110*var(--k));z-index:5}
+body.lside #pad{left:calc(var(--colw)*var(--k) + 110*var(--k));right:0}
+.num{font-family:"Chakra Petch",ui-monospace,sans-serif;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.box{position:relative;padding:calc(20*var(--k)) calc(28*var(--k));flex:none}
+.box::before,.box::after{content:"";position:absolute;width:calc(26*var(--k));height:calc(26*var(--k));border:calc(2*var(--k)) solid var(--sig);opacity:.85}
+.box::before{left:0;top:0;border-right:0;border-bottom:0}.box::after{right:0;bottom:0;border-left:0;border-top:0}
+#clock{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(24*var(--k))}
+body.lside #clock{flex-direction:row-reverse}
+#ct{text-align:right}body.lside #ct{text-align:left}
+#spd{display:none;text-align:left}body.spdon #spd{display:block}body.lside #spd{text-align:right}
+#sv{font-size:calc(84*var(--k));line-height:1;color:var(--ink)}#sv small{font-size:.32em;color:var(--dim);margin-left:.25em}
+#hd{font-size:calc(28*var(--k));color:var(--dim);margin-top:calc(6*var(--k))}#hd b{color:var(--sig);font-weight:600}
+#wx{color:var(--ink)}
+#cmp{display:none;height:calc(100*var(--k));overflow:hidden;padding:0}body.cmpon #cmp{display:block}
+#tape{position:absolute;top:calc(12*var(--k));left:0;white-space:nowrap;will-change:transform;transition:transform .12s linear}
+#tape span{display:inline-block;width:calc(45*var(--k));text-align:center;font-size:calc(24*var(--k));color:var(--dim)}
+#tape span.c{color:var(--ink);font-family:"Chakra Petch",sans-serif;font-weight:600}#tape span.c4{color:var(--sig);font-size:calc(30*var(--k))}
+#caret{position:absolute;left:50%;bottom:calc(38*var(--k));transform:translateX(-50%);border:calc(9*var(--k)) solid transparent;border-bottom-color:var(--sig);border-top:0}
+#cdeg{position:absolute;left:0;right:0;bottom:calc(4*var(--k));text-align:center;font-size:calc(22*var(--k));color:var(--sig)}
+body.cmpon.navon #arrow{width:calc(96*var(--k));height:calc(96*var(--k))}body.cmpon.navon #navtop{grid-template-columns:calc(96*var(--k)) 1fr}body.cmpon.navon #dist{font-size:calc(60*var(--k))}
+body.cmpon.navon #mini,body.spdon.navon #mini{width:calc(120*var(--k));height:calc(120*var(--k))}body.cmpon.navon #navbot{margin-top:calc(6*var(--k))}
+body.cmpon.navon.spdon #dots{display:none}
+#bar .sub{border-color:rgba(111,208,255,.45)}#bar .back{color:var(--dim)}
+#cards{display:flex;flex-direction:column;gap:calc(10*var(--k));flex:none}#cards:empty{display:none}
+.card{display:flex;justify-content:space-between;align-items:baseline;gap:calc(16*var(--k));padding:calc(12*var(--k)) calc(22*var(--k));border-left:calc(3*var(--k)) solid var(--sig);background:rgba(111,208,255,.06);font-size:calc(26*var(--k))}
+.card .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .v{font-size:calc(34*var(--k));color:var(--sig);flex:none}
+.card.done{border-color:var(--warn)}.card.done .v{color:var(--warn);animation:blink 1s steps(2) infinite}
+#time{font-size:calc(84*var(--k));line-height:1;color:var(--sig)}#date{font-size:calc(28*var(--k));color:var(--dim);margin-top:calc(6*var(--k))}
+#dots{display:flex;gap:calc(18*var(--k));justify-content:flex-end;margin-top:calc(12*var(--k));font-size:calc(20*var(--k));color:var(--dim)}
+body.lside #dots{justify-content:flex-start}
+#dots b{font-weight:500}#dots i{display:inline-block;width:calc(10*var(--k));height:calc(10*var(--k));border-radius:50%;background:#1d3442;margin-right:calc(7*var(--k));vertical-align:middle}
+#dots i.on{background:var(--sig);box-shadow:0 0 calc(10*var(--k)) var(--sig)}#dots i.warn{background:var(--warn)}
+#app{display:none;flex:1 1 auto;min-height:0;flex-direction:column}body.appon #app{display:flex}body.appon #ai{display:none}
+#appT{font-size:calc(22*var(--k));color:var(--sig);flex:none;display:flex;justify-content:space-between;gap:calc(12*var(--k))}#appS{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#appV{flex:1;min-height:0;position:relative;overflow:hidden;margin-top:calc(10*var(--k))}
+.msg{font-size:calc(28*var(--k));color:var(--dim)}
+#rad{position:absolute;left:0;top:0;width:100%;height:100%}
+.tele{position:absolute;left:0;right:0;top:0;font-size:calc(40*var(--k));line-height:1.4;will-change:transform;white-space:pre-wrap}
+.tele-fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000,transparent 18%,transparent 82%,#000)}
+.ly{display:flex;flex-direction:column;justify-content:center;height:100%;gap:calc(14*var(--k))}
+.ly .p{font-size:calc(28*var(--k));color:var(--dim)}.ly .c{font-size:calc(42*var(--k));line-height:1.25;color:var(--ink)}.ly .n{font-size:calc(28*var(--k));color:var(--dim)}
+.tr{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:calc(18*var(--k))}
+.tr div{border-left:calc(3*var(--k)) solid var(--line);padding-left:calc(16*var(--k))}.tr div:last-child{border-color:var(--sig)}
+.tr .o{font-size:calc(24*var(--k));color:var(--dim)}.tr .x{font-size:calc(34*var(--k));line-height:1.3}
+.card{cursor:pointer}
+#ai{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
+#q{font-size:calc(24*var(--k));color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#q::before{content:"› ";color:var(--sig)}
+#a{font-size:calc(32*var(--k));line-height:1.35;min-height:0;overflow:hidden;margin-top:calc(8*var(--k));
+-webkit-mask:linear-gradient(transparent,#000 calc(40*var(--k)));mask:linear-gradient(transparent,#000 calc(40*var(--k)));display:flex;flex-direction:column-reverse}
+#a span.busy::after{content:"▍";color:var(--sig);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#nav{display:none}body.navon #nav{display:block}
+#navtop{display:grid;grid-template-columns:calc(120*var(--k)) 1fr;gap:calc(24*var(--k));align-items:center}
+#arrow{width:calc(120*var(--k));height:calc(120*var(--k));filter:drop-shadow(0 0 calc(8*var(--k)) rgba(111,208,255,.6))}#arrow svg{width:100%;height:100%;transition:transform .4s}
+#dist{font-size:calc(72*var(--k));line-height:1;color:var(--sig)}#dist small{font-size:.45em;color:var(--dim);margin-left:.2em}
+#instr{font-size:calc(30*var(--k));margin-top:calc(6*var(--k))}
+#navbot{display:flex;justify-content:space-between;align-items:end;margin-top:calc(16*var(--k));gap:calc(20*var(--k))}
+#eta{font-size:calc(24*var(--k));color:var(--dim)}#eta b{color:var(--ink);font-weight:500}
+#mini{width:calc(160*var(--k));height:calc(160*var(--k));flex:none}
+#dest{font-size:calc(22*var(--k));color:var(--sig);margin-bottom:calc(10*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar{display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--k));flex:none}
+#bar button{display:flex;align-items:center;gap:calc(12*var(--k));font:500 calc(26*var(--k))/1.1 Inter,sans-serif;color:var(--ink);background:#000;text-align:start;
+border:calc(2*var(--k)) solid var(--line);border-radius:calc(14*var(--k));padding:calc(12*var(--k)) calc(18*var(--k));min-height:max(44px,calc(80*var(--k)));text-shadow:inherit}
+#bar svg{width:calc(34*var(--k));height:calc(34*var(--k));flex:none;fill:none;stroke:var(--sig);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bar button.on{color:var(--sig);background:rgba(111,208,255,.12);border-color:var(--sig)}
+#bar button:focus-visible{outline:2px solid var(--sig)}
+body.min #ai,body.min #bar{visibility:hidden}
+#toast{position:absolute;right:calc(72*var(--k));bottom:calc(120*var(--k));font-size:calc(26*var(--k));color:var(--warn);opacity:0;transition:opacity .3s;white-space:nowrap;text-shadow:none}
+body.lside #toast{right:auto;left:calc(72*var(--k))}
+#toast.show{opacity:1}
+/* full-screen sheets: setup and typing show to both eyes on purpose */
+.sheet{position:fixed;inset:0;z-index:10;background:#000;display:none;overflow:auto;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left));touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.sheet.open{display:block}
+.sheet h2{font:600 28px/1.1 "Chakra Petch",sans-serif;margin:0 0 4px;color:var(--ink)}
+.sheet p{color:var(--dim);margin:4px 0 18px;max-width:62ch;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px;max-width:1000px}
+label.f{display:block;font-size:14px;color:var(--dim)}
+label.f>span{display:block;margin-bottom:6px}
+select,input[type=text],input[type=password],input[type=search]{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:#06121a;border:1px solid #1d3d50;border-radius:10px;padding:12px;min-height:46px}
+input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink)}
+.chk input{width:22px;height:22px;accent-color:var(--sig)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{font:500 16px Inter,sans-serif;min-height:46px;padding:0 22px;border-radius:23px;border:1px solid var(--sig);background:#000;color:var(--sig)}
+.btn.pri{background:var(--sig);color:#000}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.note{font-size:13px;color:var(--dim);margin-top:18px;max-width:70ch}
+#typer{display:none;position:fixed;left:0;right:0;bottom:0;z-index:11;background:#000;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:10px;border-top:1px solid #173a4d}
+#typer.open{display:flex}#typer input{flex:1}
+@media (prefers-reduced-motion:reduce){#arrow svg{transition:none}#a span.busy::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="hud"><div id="col">
+  <div id="clock" class="box"><div id="spd"><div id="sv" class="num">0<small>mph</small></div><div id="hd"><b>N</b> 0°</div></div>
+    <div id="ct"><div id="time" class="num">--:--</div><div id="date"><span id="dd">&nbsp;</span><span id="wx"></span></div>
+    <div id="dots"><b><i id="dAI"></i>Claude</b><b><i id="dGPS"></i>GPS</b><b><i id="dMic"></i>Mic</b></div></div></div>
+  <div id="cmp" class="box"><div id="tape"></div><i id="caret"></i><div id="cdeg" class="num"></div></div>
+  <div id="cards"></div>
+  <div id="nav" class="box"><div id="dest"></div>
+    <div id="navtop"><div id="arrow"></div><div><div id="dist" class="num">—</div><div id="instr"></div></div></div>
+    <div id="navbot"><div id="eta"></div><canvas id="mini"></canvas></div></div>
+  <div id="app" class="box"><div id="appT"><span id="appN"></span><span id="appS"></span></div><div id="appV"></div></div>
+  <div id="ai" class="box"><div id="q">Ask me anything</div><div id="a"><span id="aText">Try “take me to the nearest coffee shop”, “set a 10 minute timer” or “brief me”.</span></div></div>
+  <div id="bar"></div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+</div><div id="toast"></div></div></div>
+<div id="pad" aria-label="Touchpad"></div>
+
+<div id="typer"><input id="tIn" type="text" enterkeyhint="send" placeholder="Ask Claude…" autocomplete="off"><button class="btn pri" id="tGo">Send</button><button class="btn" id="tX">Close</button></div>
+
+<div id="teleSheet" class="sheet" role="dialog" aria-label="Teleprompter script">
+  <h2>Teleprompter script</h2><p>Paste or type what you want to read. It scrolls in the HUD; tap the touchpad to pause.</p>
+  <textarea id="teleTx" rows="12" style="width:100%;max-width:1000px;font:17px/1.5 Inter,sans-serif;color:var(--ink);background:#06121a;border:1px solid #1d3d50;border-radius:10px;padding:14px"></textarea>
+  <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="teleX">Cancel</button></div>
+</div>
+<div id="sheet" class="sheet" role="dialog" aria-label="Setup">
+  <h2>Halo HUD setup</h2>
+  <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
+  <div class="grid">
+    <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
+    <label class="f"><span>HUD size</span><input id="sScale" type="range" min="0.7" max="1.4" step="0.05"></label>
+    <label class="f"><span>Brightness</span><input id="sGlow" type="range" min="0.35" max="1" step="0.05"></label>
+    <label class="f"><span>Travel by</span><select id="sMode"><option value="foot">Walking</option><option value="bike">Cycling</option><option value="car">Driving</option></select></label>
+    <label class="f"><span>Claude model</span><select id="sModel"><option value="claude-opus-5-5">Claude Opus 5.5 (smartest)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (faster)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest)</option></select></label>
+    <label class="f"><span>Anthropic API key (only when running outside Claude)</span><input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off"></label>
+    <label class="f"><span>Speed units</span><select id="sUnits"><option value="mph">mph</option><option value="kmh">km/h</option></select></label>
+    <label class="f"><span>Live translation: they speak</span><select id="sFrom"><option value="en-GB">English</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option><option value="it-IT">Italian</option><option value="pt-PT">Portuguese</option><option value="nl-NL">Dutch</option><option value="pl-PL">Polish</option><option value="tr-TR">Turkish</option><option value="ar-SA">Arabic</option><option value="hi-IN">Hindi</option><option value="ja-JP">Japanese</option><option value="ko-KR">Korean</option><option value="zh-CN">Chinese</option></select></label>
+    <label class="f"><span>Live translation: show me</span><select id="sTo"><option value="English">English</option><option value="Spanish">Spanish</option><option value="French">French</option><option value="German">German</option><option value="Italian">Italian</option><option value="Portuguese">Portuguese</option><option value="Dutch">Dutch</option><option value="Polish">Polish</option><option value="Turkish">Turkish</option><option value="Arabic">Arabic</option><option value="Hindi">Hindi</option><option value="Japanese">Japanese</option><option value="Korean">Korean</option><option value="Chinese">Chinese</option></select></label>
+    <label class="f"><span>AudD token for song recognition (audd.io)</span><input id="sAudd" type="password" placeholder="optional" autocomplete="off"></label>
+    <label class="chk"><input id="sSpeak" type="checkbox">Read answers aloud</label>
+    <label class="chk"><input id="sBrief" type="checkbox">Morning briefing when first opened each day</label>
+    <label class="chk"><input id="sDemo" type="checkbox">Demo route (no GPS)</label>
+  </div>
+  <div class="row"><button class="btn pri" id="sDone">Done</button><button class="btn" id="sFull">Full screen</button><button class="btn" id="sStop">Stop navigation</button></div>
+  <p class="note">Touch controls: the empty black side of the phone screen is a touchpad. Tap to talk, swipe up to type, swipe down to stop navigation, swipe left or right to hide or show the chat, press and hold for this setup. While an app is open, a tap pauses or resumes it (teleprompter, translation) and swiping up or down changes teleprompter speed. Keyboard on Windows: Space talk, T type, L look, G directions, V speed, C compass, B briefing, A apps, S settings, H hide chat, Esc close.</p>
+  <p class="note">Your API key stays in this browser only. Map search uses OpenStreetMap Nominatim, routes use the OSRM servers at routing.openstreetmap.de, and weather comes from Open-Meteo. Timers and reminders only fire while the HUD is open on screen. Flights come from adsb.lol (OpenSky as backup), song recognition from AudD with your own token, and lyrics from LRCLIB.</p>
+</div>
+
+<script type="module">
+{
+const $=id=>document.getElementById(id);
+let barReady=false;
+const store={get(k,d){try{const v=localStorage.getItem('halo.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('halo.'+k,JSON.stringify(v))}catch{}}};
+const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',false),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),range:store.get('range',15)};
+const inClaude=!!(window.claude&&typeof window.claude.use==='function');
+let sample=null,dict=null;
+if(inClaude){claude.use('sample').then(s=>{sample=s;status()}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;wireDict()}).catch(()=>{})}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+/* ---------- settings ---------- */
+function apply(){
+  document.body.classList.toggle('lside',S.eye==='l');
+  document.documentElement.style.setProperty('--scale',S.scale);document.documentElement.style.setProperty('--glow',S.glow);
+  status();
+}
+function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
+function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim()});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
+for(const id of ['sEye','sScale','sGlow'])$(id).addEventListener('input',()=>{S.eye=$('sEye').value;S.scale=+$('sScale').value;S.glow=+$('sGlow').value;apply()});
+$('sDone').onclick=closeSheet;
+$('sFull').onclick=()=>{const el=document.documentElement;(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>toast('On iPhone: Share › Add to Home Screen for full screen'))};
+$('sStop').onclick=()=>{stopNav();closeSheet()};
+
+function status(){
+  $('dAI').className=(S.key||sample)?'on':'warn';
+  $('dGPS').className=nav.on?(nav.demo?'warn':'on'):'';
+}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+
+/* ---------- clock ---------- */
+function tick(){const d=new Date();$('time').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});$('dd').textContent=d.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'})}
+tick();setInterval(tick,5000);
+
+/* ---------- Claude ---------- */
+const TOOLS=[
+ {name:'start_navigation',description:'Start turn-by-turn directions on the HUD to a place. Use when the user asks to go, navigate, get directions or be taken somewhere.',
+  input_schema:{type:'object',properties:{destination:{type:'string',description:'Place name or address, as specific as the user gave it'}},required:['destination'],additionalProperties:false}},
+ {name:'stop_navigation',description:'Stop the current directions.',input_schema:{type:'object',properties:{},additionalProperties:false}},
+ {name:'set_timer',description:'Show a countdown card on the HUD that alerts when it ends. Use for timers and for reminders in N minutes.',
+  input_schema:{type:'object',properties:{minutes:{type:'number',description:'Length in minutes, may be fractional'},label:{type:'string',description:'Short label, 1 to 4 words'}},required:['minutes','label'],additionalProperties:false}},
+ {name:'set_reminder',description:'Show a reminder card that alerts at a clock time today or tomorrow.',
+  input_schema:{type:'object',properties:{time:{type:'string',description:'24-hour local time HH:MM'},label:{type:'string',description:'Short label'}},required:['time','label'],additionalProperties:false}},
+ {name:'clear_cards',description:'Remove all timers and reminders.',input_schema:{type:'object',properties:{},additionalProperties:false}},
+ {name:'get_weather',description:'Current weather and today\'s forecast at the user\'s location. Use for weather questions and briefings.',input_schema:{type:'object',properties:{},additionalProperties:false}}];
+async function runTool(name,input){
+  if(name==='stop_navigation'){stopNav();return {ok:true}}
+  if(name==='start_navigation'){if(!input||typeof input.destination!=='string')throw new Error('destination missing');return await startNav(input.destination)}
+  if(name==='set_timer'){const m=+input?.minutes;if(!(m>0&&m<=1440))throw new Error('minutes must be 0 to 1440');addCard(String(input.label||'Timer'),Date.now()+m*60000);return {ok:true,ends:new Date(Date.now()+m*60000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}}
+  if(name==='set_reminder'){const mt=/^(\d{1,2}):(\d{2})$/.exec(String(input?.time||''));if(!mt)throw new Error('time must be HH:MM');const d=new Date();d.setHours(+mt[1],+mt[2],0,0);if(d<=Date.now())d.setDate(d.getDate()+1);addCard(String(input.label||'Reminder'),+d,true);return {ok:true,at:d.toString()}}
+  if(name==='clear_cards'){cards.length=0;saveCards();drawCards();return {ok:true}}
+  if(name==='get_weather'){const w=await weather(true);if(!w)throw new Error('Weather unavailable: location blocked or offline');return w}
+  throw new Error('unknown tool');
+}
+function sysPrompt(){
+  const where=nav.pos&&!nav.demo?` The user is near latitude ${nav.pos.lat.toFixed(4)}, longitude ${nav.pos.lon.toFixed(4)}.`:'';
+  const route=nav.on?` Directions are running to ${nav.destName}.`:'';
+  const cs=cards.length?` Active timers and reminders: ${cards.map(c=>c.label+' at '+new Date(c.end).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})).join('; ')}.`:'';
+  const wx=wxNow?` Weather now: ${wxNow.summary}.`:'';
+  return `You are the assistant inside a see-through heads-up display worn as glasses. Your reply is read at a glance while walking: answer in at most two short sentences, under 35 words, plain text with no markdown, lists or emoji, unless the user asks for more. When the user wants to go somewhere, call start_navigation, then confirm in a few words. Use set_timer or set_reminder for timers and reminders. For a briefing ("brief me", "good morning"), call get_weather and give the date, weather and any timers in three short sentences. When the user sends a photo, say what matters about it in one or two sentences.${where}${route}${cs}${wx} Local time: ${new Date().toLocaleString()}.`;
+}
+const hist=[];let apiHist=[];let busy=false;
+function show(q,a,on){if(q!=null)$('q').textContent=q;const s=$('aText');s.textContent=a;s.className=on?'busy':''}
+async function ask(text,img){
+  text=text.trim();if(!text||busy)return;busy=true;show(img?'📷 '+text:text,'',true);
+  let out='';
+  try{
+    if(S.key)out=await askAPI(text,t=>show(null,out=t,true),img);
+    else if(sample)out=await askSample(text,t=>show(null,out=t,true),img);
+    else{out='Add an Anthropic API key in Setup to talk to Claude here.';}
+  }catch(e){out=(e&&(e.text||e.message))||'Claude could not answer.';if(e&&e.code==='rate_limited')out='Claude is busy, try again in a moment.'}
+  busy=false;show(null,out,false);
+  if(S.speak&&out&&'speechSynthesis' in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(out))}
+}
+async function askSample(text,onText,img){
+  if(img&&!(await sample.limits()).images)throw new Error('Photos aren’t available in this preview.');
+  hist.push({role:'user',content:img?'[Photo attached] '+text:text});
+  const msgs=[{role:'user',content:sysPrompt()+'\n\nConversation follows.'},{role:'assistant',content:'Understood.'},...hist.slice(-12)];
+  const r=await sample(msgs,{cache:false,modelTier:'quick',...(img?{images:[img.blob]}:{}),onText:({text})=>onText(text),
+    tools:TOOLS.map(t=>({name:t.name,description:t.description,inputSchema:t.input_schema,execute:i=>runTool(t.name,i)}))});
+  hist.push({role:'assistant',content:r.text||'…'});return r.text;
+}
+let SDK;
+async function getClient(){if(!SDK)SDK=(await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.12.0/+esm')).default;return new SDK({apiKey:S.key,dangerouslyAllowBrowser:true})}
+/* one-shot request with no chat history, for app helpers such as translation */
+async function claudeOnce(prompt){
+  if(S.key){const client=await getClient();const m=await client.beta.messages.create({model:S.model,max_tokens:1500,messages:[{role:'user',content:prompt}],output_config:{effort:'low'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default'});
+    if(m.stop_reason==='refusal')return '';return m.content.filter(b=>b.type==='text').map(b=>b.text).join('').trim()}
+  if(sample){const r=await sample(prompt,{modelTier:'quick',cache:false});return (r.text||'').trim()}
+  throw new Error('Add an Anthropic API key in Settings');
+}
+async function askAPI(text,onText,img){
+  const client=await getClient();
+  apiHist.push({role:'user',content:img?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.b64}},{type:'text',text}]:text});
+  let shown='';
+  for(let i=0;i<4;i++){
+    const stream=client.beta.messages.stream({model:S.model,max_tokens:4000,system:sysPrompt(),tools:TOOLS,messages:apiHist,
+      output_config:{effort:'low'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default'});
+    let turn='';stream.on('text',d=>{turn+=d;onText(shown+turn)});
+    const msg=await stream.finalMessage();
+    apiHist.push({role:'assistant',content:msg.content});
+    shown+=turn;
+    if(msg.stop_reason==='refusal'){shown=shown||'I can’t help with that one.';break}
+    if(msg.stop_reason!=='tool_use')break;
+    const results=[];
+    for(const b of msg.content)if(b.type==='tool_use'){
+      try{results.push({type:'tool_result',tool_use_id:b.id,content:JSON.stringify(await runTool(b.name,b.input))})}
+      catch(e){results.push({type:'tool_result',tool_use_id:b.id,content:String(e.message||e),is_error:true})}
+    }
+    apiHist.push({role:'user',content:results});
+    if(shown)shown+=' ';
+  }
+  if(apiHist.length>24){let k=apiHist.length-24;while(k<apiHist.length&&!(apiHist[k].role==='user'&&(typeof apiHist[k].content==='string'||apiHist[k].content[0]?.type==='image')))k++;apiHist=apiHist.slice(k)}
+  return shown;
+}
+
+/* ---------- voice ---------- */
+let rec=null,listening=false;
+function micState(on){listening=on;renderBar();$('dMic').className=on?'on':''}
+let dictMode='ask';
+function wireDict(){if(!dict)return;let buf='';
+  dict.onPartial(({text})=>{if(dictMode==='trans')drawTr(text);else show(buf+text,'',false)});
+  dict.onFinal(({text})=>{if(dictMode==='trans'){trPhrase(text);return}buf+=text+' ';show(buf,'',false)});
+  dict.onState(({state})=>{if(dictMode==='trans'){if(state!=='listening'){tr.on=false;dictMode='ask';if(curApp==='trans')drawTr();renderBar()}return}
+    if(state==='listening'){buf='';micState(true)}else{micState(false);if(buf.trim())ask(buf);buf=''}})}
+function talk(){
+  wakeLock();
+  if(dict){if(listening){dict.stop().catch(()=>{});return}dict.start().catch(e=>{toast(e&&e.code==='not_granted'?'Microphone not allowed':'Voice unavailable here, typing instead');if(!(e&&e.code==='not_granted'))typeAsk()});return}
+  if(!SR){typeAsk();return}
+  if(listening){rec&&rec.stop();return}
+  rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=true;rec.continuous=false;let fin='';
+  rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;fin=s;show(s,'',false)};
+  rec.onerror=e=>{toast(e.error==='not-allowed'?'Microphone blocked: open the HUD from its own web address':'Voice error: '+e.error)};
+  rec.onend=()=>{micState(false);if(fin)ask(fin)};
+  try{rec.start();micState(true)}catch{micState(false)}
+}
+
+/* ---------- typing ---------- */
+function openType(){$('typer').classList.add('open');$('tIn').value='';$('tIn').focus()}
+function closeType(){$('typer').classList.remove('open');$('tIn').blur()}
+function sendType(){const v=$('tIn').value;closeType();if(typer.mode==='nav')startNav(v).then(r=>r.error&&toast(r.error));else if(typer.mode==='lyrics')lyricsSearch(v);else ask(v)}
+const typer={mode:'ask'};
+$('tGo').onclick=sendType;$('tX').onclick=closeType;
+$('tIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendType()}if(e.key==='Escape')closeType()});
+
+/* ---------- navigation ---------- */
+const nav={on:false,demo:false,pos:null,heading:0,route:null,steps:[],idx:0,off:0,lastReroute:0,destName:'',dest:null,watch:null,timer:null};
+const R=6371000,rad=Math.PI/180;
+function hav(a,b){const dLat=(b.lat-a.lat)*rad,dLon=(b.lon-a.lon)*rad;const x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function bearing(a,b){const y=Math.sin((b.lon-a.lon)*rad)*Math.cos(b.lat*rad),x=Math.cos(a.lat*rad)*Math.sin(b.lat*rad)-Math.sin(a.lat*rad)*Math.cos(b.lat*rad)*Math.cos((b.lon-a.lon)*rad);return (Math.atan2(y,x)/rad+360)%360}
+const ll=c=>({lat:c[1],lon:c[0]});
+function getPos(){return new Promise((res,rej)=>{if(nav.pos)return res(nav.pos);if(!navigator.geolocation)return rej(new Error('No GPS here'));
+  navigator.geolocation.getCurrentPosition(p=>res(nav.pos={lat:p.coords.latitude,lon:p.coords.longitude}),()=>rej(new Error('Location blocked: allow it, or turn on Demo route in Setup')),{enableHighAccuracy:true,timeout:12000})})}
+async function startNav(dest){
+  dest=(dest||'').trim();if(!dest)return {error:'No destination'};
+  if(S.demo||inClaude){startDemo(dest);return {ok:true,demo:true,destination:dest,distance_m:410,duration_s:300}}
+  try{
+    const here=await getPos();
+    const vb=[here.lon-.25,here.lat+.25,here.lon+.25,here.lat-.25].join(',');
+    const g=await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&viewbox=${vb}&q=${encodeURIComponent(dest)}`)).json();
+    if(!g.length)return {error:`Couldn’t find “${dest}”`};
+    nav.dest={lat:+g[0].lat,lon:+g[0].lon};nav.destName=String(g[0].name||g[0].display_name||dest).split(',')[0];
+    await route(here);beginWatch();
+    return {ok:true,destination:nav.destName,distance_m:Math.round(nav.route.distance),duration_s:Math.round(nav.route.duration)};
+  }catch(e){return {error:String(e.message||e)}}
+}
+async function route(from){
+  const prof={foot:'routed-foot',bike:'routed-bike',car:'routed-car'}[S.mode];
+  const u=`https://routing.openstreetmap.de/${prof}/route/v1/driving/${from.lon},${from.lat};${nav.dest.lon},${nav.dest.lat}?steps=true&geometries=geojson&overview=full`;
+  const j=await (await fetch(u)).json();
+  if(!j.routes||!j.routes.length)throw new Error('No route found');
+  nav.route=j.routes[0];nav.steps=nav.route.legs[0].steps;nav.idx=0;nav.off=0;nav.on=true;nav.demo=false;nav.total=nav.route.distance;
+  document.body.classList.add('navon');status();draw();navLabel();
+}
+function beginWatch(){
+  if(nav.watch!=null)navigator.geolocation.clearWatch(nav.watch);
+  nav.watch=navigator.geolocation.watchPosition(p=>{const c=p.coords,np={lat:c.latitude,lon:c.longitude};
+    if(c.heading!=null&&!isNaN(c.heading)&&c.speed>0.5)nav.heading=c.heading;else if(nav.pos&&hav(nav.pos,np)>4)nav.heading=bearing(nav.pos,np);
+    nav.pos=np;progress()},()=>toast('GPS signal lost'),{enableHighAccuracy:true,maximumAge:2000});
+  wakeLock();
+}
+function progress(){
+  if(!nav.on)return;const st=nav.steps,p=nav.pos;
+  while(nav.idx<st.length-1){const nx=ll(st[nav.idx+1].maneuver.location),d=hav(p,nx);const near=S.mode==='car'?35:18;
+    const skip=nav.idx+2<st.length&&hav(p,ll(st[nav.idx+2].maneuver.location))<d;if(d<near||skip)nav.idx++;else break}
+  if(!nav.demo){let m=1e9;for(const c of nav.route.geometry.coordinates)m=Math.min(m,hav(p,ll(c)));
+    nav.off=m>60?nav.off+1:0;
+    if(nav.off>=3&&Date.now()-nav.lastReroute>20000){nav.lastReroute=Date.now();toast('Rerouting…');route(p).catch(()=>{})}}
+  draw();
+}
+const ANG={'straight':0,'slight right':35,'right':90,'sharp right':135,'uturn':180,'sharp left':-135,'left':-90,'slight left':-35};
+function instr(s){const m=s.maneuver,t=m.type,mod=m.modifier||'straight',on=s.name?` onto ${s.name}`:'';
+  if(t==='arrive')return `Arrive at ${nav.destName}`;
+  if(t==='roundabout'||t==='rotary')return `Roundabout, exit ${m.exit||1}${on}`;
+  if(mod==='uturn')return 'Make a U-turn';
+  if(mod==='straight')return `Continue${on}`;
+  return `${mod.startsWith('slight')?'Bear':'Turn'} ${mod.replace(/^(slight|sharp) /,'')}${on}`}
+function fmtD(m){if(m>=1000)return [(m/1000).toFixed(m>=10000?0:1),'km'];return [String(Math.max(0,Math.round(m/5)*5)),'m']}
+function draw(){
+  if(!nav.on||!nav.pos)return;const st=nav.steps,nx=st[Math.min(nav.idx+1,st.length-1)];
+  const d=hav(nav.pos,ll(nx.maneuver.location));let rest=d;for(let i=nav.idx+1;i<st.length;i++)rest+=st[i].distance;
+  const done=nx.maneuver.type==='arrive'&&d<25;
+  const [v,u]=fmtD(d);$('dist').innerHTML='';$('dist').append(done?'Here':v);if(!done){const sm=document.createElement('small');sm.textContent=u;$('dist').append(sm)}
+  $('instr').textContent=done?`You’ve arrived at ${nav.destName}`:instr(nx);
+  $('dest').textContent=(nav.demo?'Demo · ':'')+'To '+nav.destName;
+  const mins=Math.max(1,Math.round(nav.route.duration*(rest/nav.total)/60)),eta=new Date(Date.now()+mins*60000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  const [rv,ru]=fmtD(rest);$('eta').innerHTML='';
+  for(const [k,val] of [['',`${rv} ${ru}`],[' · ',`${mins} min`],[' · arrive ',eta]]){$('eta').append(k);const b=document.createElement('b');b.textContent=val;$('eta').append(b)}
+  const a=nx.maneuver.type==='arrive'?null:(ANG[nx.maneuver.modifier||'straight']??0);
+  $('arrow').innerHTML=a==null?`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="none" stroke="#6fd0ff" stroke-width="6"/><circle cx="50" cy="50" r="11" fill="#6fd0ff"/></svg>`
+   :`<svg viewBox="0 0 100 100" style="transform:rotate(${a}deg)"><path d="M50 8 L80 44 H62 V92 H38 V44 H20 Z" fill="#6fd0ff"/></svg>`;
+  mini();if(done&&!nav.doneAt){nav.doneAt=Date.now();setTimeout(()=>nav.doneAt&&stopNav(),15000)}
+}
+function mini(){
+  const c=$('mini'),dpr=devicePixelRatio||1,W=c.clientWidth*dpr,H=c.clientHeight*dpr;if(!W)return;c.width=W;c.height=H;
+  const g=c.getContext('2d'),R0=Math.min(W,H)/2,sc=R0/220,h=-nav.heading*rad,cos=Math.cos(h),sin=Math.sin(h),p=nav.pos;
+  g.clearRect(0,0,W,H);g.strokeStyle='#173a4d';g.lineWidth=2*dpr;g.beginPath();g.arc(W/2,H/2,R0-dpr,0,7);g.stroke();
+  g.save();g.beginPath();g.arc(W/2,H/2,R0-2*dpr,0,7);g.clip();
+  g.strokeStyle='#6fd0ff';g.lineWidth=5*dpr;g.lineJoin=g.lineCap='round';g.beginPath();
+  nav.route.geometry.coordinates.forEach((q,i)=>{const x=(q[0]-p.lon)*rad*R*Math.cos(p.lat*rad),y=(q[1]-p.lat)*rad*R;
+    const X=W/2+(x*cos-y*sin)*sc,Y=H/2-(x*sin+y*cos)*sc;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();g.restore();
+  g.fillStyle='#e3f5ff';g.beginPath();g.moveTo(W/2,H/2-14*dpr);g.lineTo(W/2+10*dpr,H/2+10*dpr);g.lineTo(W/2,H/2+4*dpr);g.lineTo(W/2-10*dpr,H/2+10*dpr);g.closePath();g.fill();
+}
+function stopNav(){nav.on=false;nav.doneAt=0;clearInterval(nav.timer);if(nav.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(nav.watch);nav.watch=null;document.body.classList.remove('navon');status();navLabel()}
+/* demo: a made-up four-turn walk, simulated at 5x walking speed */
+function startDemo(name){
+  stopNav();const b={lat:37.7793,lon:-122.4193},m2=(e,n)=>[b.lon+e/(R*Math.cos(b.lat*rad))/rad,b.lat+n/R/rad];
+  const pts=[[0,0],[0,140],[190,140],[190,230],[260,260]],names=['Harbor Street','Lantern Avenue','Mill Lane','Garden Walk',''];
+  const mods=['straight','right','left','slight right','straight'],coords=pts.map(q=>m2(q[0],q[1]));
+  nav.steps=pts.map((q,i)=>({name:names[i],distance:i<pts.length-1?Math.hypot(pts[i+1][0]-q[0],pts[i+1][1]-q[1]):0,maneuver:{type:i===0?'depart':i===pts.length-1?'arrive':'turn',modifier:mods[i],location:coords[i]}}));
+  const dense=[];for(let i=0;i<coords.length-1;i++)for(let t=0;t<1;t+=.02)dense.push([coords[i][0]+(coords[i+1][0]-coords[i][0])*t,coords[i][1]+(coords[i+1][1]-coords[i][1])*t]);dense.push(coords.at(-1));
+  nav.route={geometry:{coordinates:dense},distance:0,duration:0};nav.steps.forEach(s=>nav.route.distance+=s.distance);nav.route.duration=nav.route.distance/1.4;nav.total=nav.route.distance;
+  Object.assign(nav,{on:true,demo:true,idx:0,destName:name||'Riverside Café',pos:ll(dense[0])});let k=0;
+  document.body.classList.add('navon');status();navLabel();
+  nav.timer=setInterval(()=>{if(k>=dense.length-1){clearInterval(nav.timer);return}const a=ll(dense[k]),c=ll(dense[k+1]);nav.heading=bearing(a,c);sp.course=nav.heading;sp.speed=1.4;k++;nav.pos=c;progress();refreshDir()},700);
+  draw();
+}
+
+function navLabel(){renderBar()}
+/* ---------- look and ask ---------- */
+async function shrink(file){
+  const bmp=await createImageBitmap(file);const sc=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const b64=c.toDataURL('image/jpeg',.85).split(',')[1];return {blob,b64};
+}
+$('cam').addEventListener('change',async()=>{const f=$('cam').files[0];$('cam').value='';if(!f)return;
+  try{const img=await shrink(f);ask(lookQ||'What am I looking at?',img)}catch{toast('Couldn’t read that photo')}lookQ=''});
+let lookQ='';
+
+/* ---------- cards: timers and reminders ---------- */
+let rbs=0;function renderBarSoon(){const n=cards.length>0;if(n!==rbs){rbs=n;renderBar()}}
+const cards=store.get('cards',[]).filter(c=>c.end>Date.now()-60000);
+function saveCards(){store.set('cards',cards)}
+function addCard(label,end,clock){cards.push({id:Date.now()+Math.random(),label:label.slice(0,40),end,clock:!!clock});cards.sort((a,b)=>a.end-b.end);saveCards();drawCards()}
+function fmtLeft(ms){const t=Math.max(0,Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`}
+function drawCards(){if(barReady&&menu==='main')renderBarSoon();const el=$('cards'),now=Date.now();el.textContent='';
+  for(const c of cards.slice(0,3)){const d=document.createElement('div'),done=c.end<=now;d.className='card'+(done?' done':'');
+    const t=document.createElement('span');t.className='t';t.textContent=c.label;const v=document.createElement('span');v.className='v num';
+    v.textContent=done?'Now':c.clock?new Date(c.end).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):fmtLeft(c.end-now);d.append(t,v);el.append(d)}}
+let actx;function chime(){try{actx=actx||new AudioContext();const t=actx.currentTime;for(const [i,f] of [[0,880],[.18,1320]]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i);g.gain.exponentialRampToValueAtTime(.25,t+i+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i+.35);o.connect(g).connect(actx.destination);o.start(t+i);o.stop(t+i+.4)}}catch{}}
+setInterval(()=>{const now=Date.now();let ch=false;
+  for(const c of cards){if(!c.fired&&c.end<=now){c.fired=true;ch=true;chime();toast(c.label+' – done');if('speechSynthesis' in window)speechSynthesis.speak(new SpeechSynthesisUtterance(c.label))}}
+  for(let i=cards.length-1;i>=0;i--)if(cards[i].end<now-30000){cards.splice(i,1);ch=true}
+  if(ch)saveCards();drawCards()},1000);
+$('cards').addEventListener('click',e=>{const el=e.target.closest('.card');if(!el)return;const i=[...$('cards').children].indexOf(el);if(i>=0){cards.splice(i,1);saveCards();drawCards()}});
+drawCards();
+
+/* ---------- weather (Open-Meteo, no key) ---------- */
+const WMO={0:'clear',1:'mostly clear',2:'partly cloudy',3:'cloudy',45:'fog',48:'fog',51:'drizzle',53:'drizzle',55:'drizzle',61:'light rain',63:'rain',65:'heavy rain',71:'light snow',73:'snow',75:'heavy snow',80:'showers',81:'showers',82:'heavy showers',95:'thunderstorm',96:'thunderstorm',99:'thunderstorm'};
+let wxNow=null,wxAt=0;
+async function weather(force){
+  if(inClaude)return null;if(wxNow&&!force&&Date.now()-wxAt<15*60000)return wxNow;
+  try{const p=await getPos();const f=S.units==='mph'?'&temperature_unit=celsius&wind_speed_unit=mph':'';
+    const j=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto${f}`)).json();
+    const c=j.current,d=j.daily,desc=WMO[c.weather_code]||'mixed';
+    wxNow={now_c:Math.round(c.temperature_2m),conditions:desc,wind:Math.round(c.wind_speed_10m)+(S.units==='mph'?' mph':' km/h'),high_c:Math.round(d.temperature_2m_max[0]),low_c:Math.round(d.temperature_2m_min[0]),rain_chance_pct:d.precipitation_probability_max[0]};
+    wxNow.summary=`${wxNow.now_c}°C ${desc}, high ${wxNow.high_c}°, low ${wxNow.low_c}°, ${wxNow.rain_chance_pct}% chance of rain`;
+    wxAt=Date.now();$('wx').textContent=` · ${wxNow.now_c}° ${desc}`;return wxNow}catch{return null}
+}
+if(!inClaude&&navigator.permissions){navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')weather()}).catch(()=>{})}
+setInterval(()=>{if(wxNow)weather()},15*60000);
+function maybeBrief(){const today=new Date().toDateString();if(!S.brief||store.get('briefDay','')===today)return;store.set('briefDay',today);ask('Brief me')}
+
+/* ---------- speedometer and compass ---------- */
+const sp={watch:null,speed:0,course:null,compass:null,last:null};
+const CARD=['N','NE','E','SE','S','SW','W','NW'];
+function heading(){return sp.speed>1&&sp.course!=null?sp.course:(sp.compass??sp.course)}
+function drawSpeed(){const v=S.units==='mph'?sp.speed*2.23694:sp.speed*3.6;const sv=$('sv');sv.textContent=String(Math.round(v));const sm=document.createElement('small');sm.textContent=S.units==='mph'?'mph':'km/h';sv.append(sm);
+  const h=heading();const hd=$('hd');hd.textContent='';
+  if(h==null){hd.textContent='heading —';return}const b=document.createElement('b');b.textContent=CARD[Math.round(h/45)%8];hd.append(b,` ${Math.round(h)}°`)}
+/* compass tape: one row of 73 labels moved with a transform, redrawn at most once per frame */
+{const t=$('tape');let h='';for(let d=-360;d<=720;d+=15){const n=((d%360)+360)%360;h+=n%45===0?`<span class="c${n%90===0?' c4':''}">${CARD[n/45]}</span>`:`<span>${n%15===0?'·':''}</span>`}t.innerHTML=h}
+function drawTape(){const h=heading(),box=$('cmp'),t=$('tape'),w=t.firstElementChild.offsetWidth;
+  if(h==null){$('cdeg').textContent='turn on location or move';t.style.transform=`translateX(${box.clientWidth/2-(24.5)*w}px)`;return}
+  t.style.transform=`translateX(${box.clientWidth/2-((h+360)/15+.5)*w}px)`;$('cdeg').textContent=`${Math.round(h)}° ${CARD[Math.round(h/45)%8]}`}
+let raf=0;function refreshDir(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(S.spd)drawSpeed();if(S.cmp)drawTape()})}
+function onOrient(e){const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?(360-e.alpha)%360:null);if(h!=null&&(sp.compass==null||Math.abs(h-sp.compass)>.8)){sp.compass=h;refreshDir()}}
+let sensing=false;
+async function sensors(){
+  const want=!!(S.spd||S.cmp);if(want===sensing)return;sensing=want;
+  if(!want){if(sp.watch!=null)navigator.geolocation.clearWatch(sp.watch);sp.watch=null;removeEventListener('deviceorientation',onOrient);removeEventListener('deviceorientationabsolute',onOrient);return}
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch{}
+  if('ondeviceorientationabsolute' in window)addEventListener('deviceorientationabsolute',onOrient);else addEventListener('deviceorientation',onOrient);
+  if(navigator.geolocation&&!inClaude){sp.watch=navigator.geolocation.watchPosition(p=>{const c=p.coords,np={lat:c.latitude,lon:c.longitude,t:p.timestamp};
+      if(c.speed!=null&&!isNaN(c.speed))sp.speed=Math.max(0,c.speed);else if(sp.last){const dt=(np.t-sp.last.t)/1000;if(dt>0)sp.speed=hav(sp.last,np)/dt}
+      if(c.heading!=null&&!isNaN(c.heading))sp.course=c.heading;else if(sp.last&&hav(sp.last,np)>4)sp.course=bearing(sp.last,np);
+      sp.last=np;nav.pos=nav.pos||np;refreshDir()},()=>toast('Speed and compass need location access'),{enableHighAccuracy:true,maximumAge:1000});wakeLock()}
+}
+async function speedOn(on){S.spd=on;store.set('spd',on);document.body.classList.toggle('spdon',on);renderBar();await sensors();if(on)drawSpeed()}
+async function compassOn(on){S.cmp=on;store.set('cmp',on);document.body.classList.toggle('cmpon',on);renderBar();await sensors();if(on)drawTape()}
+
+/* ---------- apps: one runs at a time in the panel where Claude's answers usually sit ---------- */
+let curApp=null;
+function appView(name,sub){$('appN').textContent=name;$('appS').textContent=sub||''}
+function appSub(t){$('appS').textContent=t||''}
+function msg(t){const v=$('appV');v.textContent='';const d=document.createElement('div');d.className='msg';d.textContent=t;v.append(d)}
+function openApp(id){if(curApp&&curApp!==id)closeApp(true);if(curApp!==id){curApp=id;document.body.classList.add('appon');$('appV').textContent='';APPS[id].start()}openMenu('app-'+id)}
+function closeApp(quiet){if(!curApp)return;try{APPS[curApp].stop()}catch{}curApp=null;document.body.classList.remove('appon');$('appV').textContent='';if(!quiet)openMenu('main')}
+
+/* Flight radar: aircraft around you, heading-up when a compass or GPS course is known */
+const radar={timer:null,planes:[],src:'',ro:null,demoT:0};
+async function fetchPlanes(){
+  if(inClaude){radar.demoT++;const t=radar.demoT;radar.src='demo';radar.planes=[
+    {cs:'DEMO12',type:'A320',alt:11800,gs:290,trk:(70+t)%360,d:6.2,b:(40+t*1.5)%360},{cs:'HALO7',type:'B738',alt:24000,gs:410,trk:250,d:11.5,b:(200-t)%360},{cs:'GA44',type:'C172',alt:2300,gs:95,trk:120,d:3.1,b:(300+t*3)%360}];return}
+  const p=await getPos(),km=S.range,nm=Math.ceil(km/1.852);let list=[];
+  try{const j=await (await fetch(`https://api.adsb.lol/v2/point/${p.lat.toFixed(4)}/${p.lon.toFixed(4)}/${nm}`)).json();radar.src='adsb.lol';
+    list=(j.ac||[]).filter(a=>a.lat!=null).map(a=>({cs:String(a.flight||a.r||a.hex||'').trim(),type:a.t||'',alt:typeof a.alt_baro==='number'?a.alt_baro:0,gs:a.gs||0,trk:a.track??a.true_heading??0,lat:a.lat,lon:a.lon}))}
+  catch{const d=km/111,dl=d/Math.cos(p.lat*rad);const j=await (await fetch(`https://opensky-network.org/api/states/all?lamin=${p.lat-d}&lomin=${p.lon-dl}&lamax=${p.lat+d}&lomax=${p.lon+dl}`)).json();radar.src='OpenSky';
+    list=(j.states||[]).filter(s=>s[6]!=null&&!s[8]).map(s=>({cs:String(s[1]||s[0]).trim(),type:'',alt:Math.round((s[7]||0)*3.281),gs:Math.round((s[9]||0)*1.944),trk:s[10]||0,lat:s[6],lon:s[5]}))}
+  radar.planes=list.map(a=>({...a,d:hav(p,{lat:a.lat,lon:a.lon})/1000,b:bearing(p,{lat:a.lat,lon:a.lon})})).filter(a=>a.d<=km).sort((a,b)=>a.d-b.d).slice(0,25);
+}
+function drawRadar(){
+  const c=$('rad');if(!c)return;const dpr=devicePixelRatio||1,W=c.clientWidth*dpr,H=c.clientHeight*dpr;if(!W||!H)return;c.width=W;c.height=H;
+  const g=c.getContext('2d'),R0=Math.min(H/2,W*0.27)-8*dpr,cx=R0+6*dpr,cy=H/2,hd=heading()||0,km=S.range,f=Math.max(12*dpr,W/30);
+  g.strokeStyle='#173a4d';g.lineWidth=1.5*dpr;for(const r of [1,.5]){g.beginPath();g.arc(cx,cy,R0*r,0,7);g.stroke()}
+  g.beginPath();g.moveTo(cx-R0,cy);g.lineTo(cx+R0,cy);g.moveTo(cx,cy-R0);g.lineTo(cx,cy+R0);g.stroke();
+  g.fillStyle='#7fa8c2';g.font=`${f*.8}px Inter,sans-serif`;g.textAlign='center';
+  for(const [lab,deg] of [['N',0],['E',90],['S',180],['W',270]]){const a=(deg-hd)*rad;g.fillText(lab,cx+Math.sin(a)*(R0-f*.7),cy-Math.cos(a)*(R0-f*.7)+f*.3)}
+  g.fillText(`${km/2} km`,cx,cy+R0*.5-4*dpr);g.fillText(`${km} km`,cx,cy+R0-f*1.6);
+  for(const a of radar.planes){const ang=(a.b-hd)*rad,r=Math.min(1,a.d/km)*R0,x=cx+Math.sin(ang)*r,y=cy-Math.cos(ang)*r;
+    g.save();g.translate(x,y);g.rotate((a.trk-hd)*rad);g.fillStyle='#6fd0ff';g.beginPath();g.moveTo(0,-9*dpr);g.lineTo(6*dpr,7*dpr);g.lineTo(0,3*dpr);g.lineTo(-6*dpr,7*dpr);g.closePath();g.fill();g.restore()}
+  g.fillStyle='#e3f5ff';g.beginPath();g.arc(cx,cy,3*dpr,0,7);g.fill();
+  const lx=cx+R0+f*1.2;g.textAlign='left';let y=cy-R0+f;
+  if(!radar.planes.length){g.fillStyle='#7fa8c2';g.font=`${f}px Inter,sans-serif`;g.fillText('No aircraft in range',lx,y);return}
+  for(const a of radar.planes.slice(0,4)){const dir=CARD[Math.round(a.b/45)%8];
+    g.fillStyle='#6fd0ff';g.font=`600 ${f*1.15}px "Chakra Petch",sans-serif`;g.fillText(a.cs||'—',lx,y);
+    g.fillStyle='#e3f5ff';g.font=`${f*.85}px Inter,sans-serif`;g.fillText(`${a.alt?a.alt.toLocaleString()+' ft':'ground'}${a.type?' · '+a.type:''}`,lx,y+f*1.05);
+    g.fillStyle='#7fa8c2';g.fillText(`${a.d.toFixed(1)} km ${dir} · ${Math.round(a.gs)} kt`,lx,y+f*2);y+=f*3.3}
+}
+async function radarTick(){try{await fetchPlanes();appSub(`${radar.planes.length} aircraft · ${radar.src}`)}catch(e){appSub('flight data unavailable')}drawRadar()}
+
+/* Song lyrics: record a few seconds, recognise with AudD, fetch synced lyrics from LRCLIB */
+const ly={lines:[],t0:0,timer:null,rec:null,plain:false};
+function parseLRC(txt){const out=[];for(const l of String(txt).split('\n')){const m=/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/.exec(l.trim());if(m)out.push({t:+m[1]*60+ +m[2],x:m[3].trim()})}return out}
+function drawLyrics(){const v=$('appV');if(!ly.lines.length)return;const pos=(Date.now()-ly.t0)/1000;let i=0;while(i<ly.lines.length-1&&ly.lines[i+1].t<=pos)i++;
+  if(drawLyrics.i===i)return;drawLyrics.i=i;v.textContent='';const w=document.createElement('div');w.className='ly';
+  for(const [cls,k] of [['p',i-1],['c',i],['n',i+1]]){const d=document.createElement('div');d.className=cls;d.textContent=ly.lines[k]?.x||(cls==='c'?'♪':'');w.append(d)}v.append(w)}
+async function showSong(artist,title,offset){
+  appView('Song lyrics',`${title} · ${artist}`);msg('Finding lyrics…');
+  try{let j=await (await fetch(`https://lrclib.net/api/get?artist_name=${encodeURIComponent(artist)}&track_name=${encodeURIComponent(title)}`)).json();
+    if(!j||(!j.syncedLyrics&&!j.plainLyrics)){const s2=await (await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(artist+' '+title)}`)).json();j=s2.find(x=>x.syncedLyrics)||s2[0]}
+    if(!j)return msg('No lyrics found for this song.');
+    clearInterval(ly.timer);
+    if(j.syncedLyrics&&offset!=null){ly.lines=parseLRC(j.syncedLyrics);ly.t0=Date.now()-offset*1000;drawLyrics.i=-1;ly.timer=setInterval(drawLyrics,200);drawLyrics()}
+    else{teleStart(j.plainLyrics||(j.syncedLyrics||'').replace(/\[[^\]]*\]/g,''),'Song lyrics')}
+  }catch{msg('Lyrics service unreachable.')}
+}
+async function lyricsListen(){
+  if(inClaude)return msg('Song recognition needs the online version of the HUD (the preview can’t use the microphone).');
+  if(!S.audd)return msg('Add a free AudD token in Settings to recognise songs, or use Search to look a song up by name.');
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{return msg('Microphone blocked.')}
+  const chunks=[],mr=new MediaRecorder(stream),t0=Date.now();ly.rec=mr;msg('Listening to the music…');appSub('listening');
+  mr.ondataavailable=e=>chunks.push(e.data);
+  mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(curApp!=='lyrics')return;msg('Recognising…');
+    const fd=new FormData();fd.append('api_token',S.audd);fd.append('file',new Blob(chunks,{type:mr.mimeType||'audio/mp4'}),'clip');
+    try{const j=await (await fetch('https://api.audd.io/',{method:'POST',body:fd})).json();const r=j.result;
+      if(!r)return msg(j.error?('AudD: '+(j.error.error_message||'error')):'Couldn’t recognise this song. Try again closer to the speaker.');
+      const tc=String(r.timecode||'0:00').split(':').map(Number),off=tc.reduce((a,b)=>a*60+b,0)+(Date.now()-t0)/1000;
+      showSong(r.artist,r.title,off)}catch{msg('Recognition service unreachable.')}};
+  mr.start();setTimeout(()=>mr.state==='recording'&&mr.stop(),8000);
+}
+async function lyricsSearch(q){q=(q||'').trim();if(!q)return;if(curApp!=='lyrics')openApp('lyrics');
+  if(inClaude)return msg('Lyrics search needs the online version of the HUD.');
+  try{const r=await (await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`)).json();if(!r.length)return msg('No song found.');
+    const s=r.find(x=>x.syncedLyrics)||r[0];teleStart(s.plainLyrics||(s.syncedLyrics||'').replace(/\[[^\]]*\]/g,''),'Song lyrics');appSub(`${s.trackName} · ${s.artistName}`)}catch{msg('Lyrics service unreachable.')}}
+
+/* Teleprompter: smooth scroll of your script; also used for lyrics without timing */
+const tp={y:0,speed:store.get('tpSpeed',45),play:false,raf:0,last:0,el:null};
+function teleStart(text,title){const v=$('appV');v.textContent='';const d=document.createElement('div');d.className='tele';d.textContent=text;const f=document.createElement('div');f.className='tele-fade';v.append(d,f);
+  tp.el=d;tp.y=v.clientHeight*.35;tp.play=true;if(title)appView(title,'');teleLoop();}
+function teleLoop(){cancelAnimationFrame(tp.raf);tp.last=performance.now();const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k'))||1;
+  const step=t=>{if(!tp.play||!tp.el)return;const dt=(t-tp.last)/1000;tp.last=t;const kk=$('appV').clientWidth/700;tp.y-=tp.speed*dt*kk;tp.el.style.transform=`translateY(${tp.y}px)`;
+    if(-tp.y>tp.el.scrollHeight){tp.play=false;appSub('end');renderBar();return}tp.raf=requestAnimationFrame(step)};tp.raf=requestAnimationFrame(step)}
+function teleToggle(){if(!tp.el)return;tp.play=!tp.play;appSub(tp.play?'':'paused');if(tp.play)teleLoop();renderBar()}
+function teleSpeed(d){tp.speed=Math.max(10,Math.min(160,tp.speed+d));store.set('tpSpeed',tp.speed);toast(`Scroll speed ${tp.speed}`)}
+function teleEdit(){$('teleTx').value=store.get('tele','Welcome to the Halo teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.');$('teleSheet').classList.add('open')}
+$('teleOk').onclick=()=>{store.set('tele',$('teleTx').value);$('teleSheet').classList.remove('open');if(curApp!=='tele')openApp('tele');else teleStart($('teleTx').value,'Teleprompter')};
+$('teleX').onclick=()=>$('teleSheet').classList.remove('open');
+
+/* Live translation: listen continuously, translate each finished phrase with Claude */
+const tr={on:false,rec:null,items:[],buf:''};
+function drawTr(partial){const v=$('appV');v.textContent='';const w=document.createElement('div');w.className='tr';
+  for(const it of tr.items.slice(-3)){const d=document.createElement('div'),o=document.createElement('div'),x=document.createElement('div');o.className='o';x.className='x';o.textContent=it.o;x.textContent=it.x||'…';d.append(o,x);w.append(d)}
+  if(partial){const d=document.createElement('div'),o=document.createElement('div');o.className='o';o.textContent=partial;d.append(o);w.append(d)}
+  if(!w.children.length){const d=document.createElement('div');d.className='msg';d.textContent=tr.on?'Listening…':'Paused. Tap Listen to start.';w.append(d)}v.append(w)}
+async function trPhrase(text){text=text.trim();if(!text)return;const it={o:text,x:''};tr.items.push(it);if(tr.items.length>12)tr.items.shift();drawTr();
+  try{it.x=await claudeOnce(`Translate this spoken phrase into ${S.to}. Reply with only the translation, nothing else. If it is already in ${S.to}, repeat it unchanged.\n\n${text}`)}catch(e){it.x='('+(e.message||'translation failed')+')'}drawTr()}
+function trStart(){
+  tr.on=true;appSub(`${$('sFrom').querySelector(`option[value="${S.from}"]`)?.textContent||S.from} → ${S.to}`);drawTr();
+  if(dict){dictMode='trans';dict.start().catch(()=>{tr.on=false;dictMode='ask';msg('Microphone not available here.')});renderBar();return}
+  if(!SR){tr.on=false;return msg('Live translation needs Safari, Edge or Chrome.')}
+  const r=new SR();tr.rec=r;r.lang=S.from;r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)trPhrase(x[0].transcript);else part+=x[0].transcript}drawTr(part)};
+  r.onerror=e=>{if(e.error==='not-allowed'){tr.on=false;msg('Microphone blocked.')}};
+  r.onend=()=>{if(tr.on&&curApp==='trans'){try{r.start()}catch{}}};try{r.start()}catch{}renderBar();
+}
+function trStop(){tr.on=false;try{tr.rec&&tr.rec.stop()}catch{}tr.rec=null;if(dict&&dictMode==='trans'){dict.stop().catch(()=>{})}dictMode='ask';renderBar();if(curApp==='trans')drawTr()}
+
+const APPS={
+ flights:{start(){appView('Flight radar','');$('appV').innerHTML='<canvas id="rad"></canvas>';radar.ro=new ResizeObserver(drawRadar);radar.ro.observe($('appV'));radarTick();radar.timer=setInterval(radarTick,inClaude?2000:12000)},
+   stop(){clearInterval(radar.timer);radar.ro&&radar.ro.disconnect()}},
+ lyrics:{start(){appView('Song lyrics','');msg(inClaude?'Song recognition and lyrics need the online version of the HUD.':'Tap Listen while a song plays, or Search by name.')},stop(){clearInterval(ly.timer);ly.lines=[];tp.play=false;tp.el=null;try{ly.rec&&ly.rec.state==='recording'&&ly.rec.stop()}catch{}},tap(){tp.el?teleToggle():lyricsListen()}},
+ tele:{start(){appView('Teleprompter','');teleStart(store.get('tele','Welcome to the Halo teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.'),'Teleprompter')},stop(){tp.play=false;tp.el=null;cancelAnimationFrame(tp.raf)},tap:teleToggle,swipe(d){teleSpeed(d<0?10:-10)}},
+ trans:{start(){appView('Live translation','');trStart()},stop(){trStop()},tap(){tr.on?trStop():trStart()}},
+};
+
+/* ---------- wake lock ---------- */
+let lock=null;async function wakeLock(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&nav.on)wakeLock()});
+
+/* ---------- controls ---------- */
+const IC={ask:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',talk:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ type:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',look:'<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/>',
+ nav:'<path d="M12 2 20 21 12 17 4 21z"/>',spd:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',cmp:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-4 1 2-5z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
+ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',apps:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+ plane:'<path d="M21 15v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5.5z"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ tele:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',trans:'<path d="M4 5h8M8 3v2M5.5 5c1 3 3.5 6 6.5 7M10.5 5C9.5 9 7 12 4 13"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
+ zin:'<path d="M12 5v14M5 12h14"/>',zout:'<path d="M5 12h14"/>',swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>'};
+function typeAsk(pre){typer.mode='ask';$('tIn').placeholder='Ask Claude…';openType();if(pre){$('tIn').value=pre;$('tIn').setSelectionRange(pre.length,pre.length)}}
+function navBtn(){if(nav.on){stopNav();toast('Navigation stopped');return}typer.mode='nav';$('tIn').placeholder='Where to?';openType()}
+/* four categories, each opening sub-buttons; Back returns. [label, icon, action, isOn?, staysOpen?] */
+const MENU={
+ main:[['Ask','ask',()=>openMenu('ask')],['Navigate','nav',()=>openMenu('nav'),()=>nav.on||S.spd||S.cmp],[()=>curApp?APPNAME[curApp]:'Apps','apps',()=>openMenu(curApp?'app-'+curApp:'apps'),()=>!!curApp],['Settings','set',openSheet]],
+ ask:[[()=>listening?'Listening…':'Talk','talk',talk,()=>listening,1],['Type','type',()=>typeAsk()],['Briefing','sun',()=>ask('Brief me')],['Timer','timer',()=>typeAsk('Set a timer for ')]],
+ nav:[[()=>nav.on?'End route':'Directions','nav',navBtn,()=>nav.on],['Speed','spd',()=>speedOn(!S.spd),()=>S.spd,1],['Compass','cmp',()=>compassOn(!S.cmp),()=>S.cmp,1]],
+ apps:[['Flight radar','plane',()=>openApp('flights')],['Song lyrics','music',()=>openApp('lyrics')],['Look and ask','look',()=>$('cam').click()],['Teleprompter','tele',()=>openApp('tele')],['Live translate','trans',()=>openApp('trans')]],
+ 'app-flights':[['Closer','zin',()=>{S.range=[5,15,40][Math.max(0,[5,15,40].indexOf(S.range)-1)];store.set('range',S.range);radarTick()},null,1],['Wider','zout',()=>{S.range=[5,15,40][Math.min(2,[5,15,40].indexOf(S.range)+1)];store.set('range',S.range);radarTick()},null,1],['Close app','x',()=>closeApp()]],
+ 'app-lyrics':[['Listen','music',lyricsListen,null,1],['Search','type',()=>{typer.mode='lyrics';$('tIn').placeholder='Song and artist';openType()},null,1],['Close app','x',()=>closeApp()]],
+ 'app-tele':[[()=>tp.play?'Pause':'Play','tele',teleToggle,()=>tp.play,1],['Slower','zout',()=>teleSpeed(-10),null,1],['Faster','zin',()=>teleSpeed(10),null,1],['Edit script','type',teleEdit,null,1],['Close app','x',()=>closeApp()]],
+ 'app-trans':[[()=>tr.on?'Pause':'Listen','talk',()=>tr.on?trStop():trStart(),()=>tr.on,1],['Swap languages','swap',()=>{const f=S.from,t=S.to;const toCode=[...$('sFrom').options].find(o=>o.textContent===t)?.value;const fromName=[...$('sFrom').options].find(o=>o.value===f)?.textContent;if(toCode&&fromName){S.from=toCode;S.to=fromName;store.set('from',S.from);store.set('to',S.to);const was=tr.on;trStop();if(was)trStart();else appSub(`${t} → ${fromName}`)}},null,1],['Close app','x',()=>closeApp()]]};
+const APPNAME={flights:'Flight radar',lyrics:'Song lyrics',tele:'Teleprompter',trans:'Live translate'};
+let menu='main',menuT;
+function openMenu(m){menu=m;renderBar();clearTimeout(menuT);if(m!=='main'&&!m.startsWith('app-'))menuT=setTimeout(()=>openMenu('main'),12000)}
+function renderBar(){const bar=$('bar');bar.textContent='';
+  const items=menu==='main'?MENU.main:[...MENU[menu],['Back','back',()=>openMenu(menu.startsWith('app-')?'main':'main')]];
+  for(const [lab,ic,fn,isOn,stay] of items){const b=document.createElement('button');const on=isOn&&isOn();
+    b.className=(menu==='main'?'':ic==='back'?'back':'sub')+(on?' on':'');
+    b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span></span>`;b.querySelector('span').textContent=typeof lab==='function'?lab():lab;
+    b.onclick=()=>{const m0=menu;fn();if(menu!==m0)return;if(menu!=='main'&&ic!=='back'&&!stay&&!(menu==='nav'&&ic==='nav'))openMenu('main');else if(menu!=='main')openMenu(menu)};bar.append(b)}}
+renderBar();barReady=true;
+let sx=0,sy=0,st0=0;
+$('pad').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st0=Date.now()});
+$('pad').addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy,ad=Math.max(Math.abs(dx),Math.abs(dy));
+  const A=curApp&&APPS[curApp];
+  if(ad>50){if(A&&A.swipe&&Math.abs(dy)>Math.abs(dx)){A.swipe(dy);return}if(Math.abs(dy)>Math.abs(dx)){if(dy<0)typeAsk();else if(nav.on){stopNav();toast('Navigation stopped')}}else document.body.classList.toggle('min');return}
+  if(Date.now()-st0>600){openSheet();return}
+  if(A&&A.tap){A.tap();return}
+  talk();
+});
+document.addEventListener('keydown',e=>{
+  if($('sheet').classList.contains('open')){if(e.key==='Escape')closeSheet();return}
+  if($('typer').classList.contains('open')||$('teleSheet').classList.contains('open'))return;
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();talk()}else if(k==='t'){e.preventDefault();typeAsk()}else if(k==='g'){e.preventDefault();navBtn()}
+  else if(k==='s')openSheet();else if(k==='l')$('cam').click();else if(k==='v')speedOn(!S.spd);else if(k==='c')compassOn(!S.cmp);else if(k==='b')ask('Brief me');else if(k==='a')openMenu(curApp?'app-'+curApp:'apps');else if(k==='escape'&&curApp)closeApp();else if(k==='h')document.body.classList.toggle('min');else if(k==='escape'&&nav.on)stopNav();
+});
+addEventListener('resize',()=>nav.on&&mini());
+if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+apply();
+if(S.spd)speedOn(true);if(S.cmp)compassOn(true);
+setTimeout(maybeBrief,1500);
+}
+</script>
+</body>
+</html>
