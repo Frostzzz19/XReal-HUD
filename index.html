@@ -43,6 +43,7 @@ body.lside #pad{left:calc(var(--colw)*var(--k) + 110*var(--k));right:0}
 border:3px solid var(--sig);box-shadow:0 0 12px rgba(111,208,255,.7),inset 0 0 8px rgba(111,208,255,.4);pointer-events:none;opacity:0;transition:opacity .4s}
 #cur::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--sig)}
 #cur.show{opacity:1;transition:none}#cur.down{transform:scale(.8)}
+body.trackpad #typer{z-index:5}#typer .hover{outline:2px solid var(--sig);outline-offset:2px;box-shadow:0 0 18px rgba(111,208,255,.5)}
 #bar button.hover,.card.hover{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig),0 0 18px rgba(111,208,255,.5)}
 .num{font-family:"Chakra Petch",ui-monospace,sans-serif;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .box{position:relative;padding:calc(20*var(--k)) calc(28*var(--k));flex:none}
@@ -160,7 +161,7 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-1915</div>
+<div id="ver">XClaude v2026.12.07-1925</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -172,7 +173,7 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-1915 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-1925 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -683,7 +684,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const tc={x:store.get('curX',.8),y:store.get('curY',.85),lx:0,ly:0,moved:0,t0:0,id:null,hideT:0,hov:null};
 function curEl(){const c=$('cur');c.style.transform=`translate(${tc.x*innerWidth}px,${tc.y*innerHeight}px)`}
 function under(){const x=tc.x*innerWidth,y=tc.y*innerHeight;$('tpad').style.pointerEvents='none';const el=document.elementFromPoint(x,y);$('tpad').style.pointerEvents='';
-  return el&&el.closest&&el.closest('#bar button,.card')}
+  return el&&el.closest&&el.closest('#bar button,.card,#typer button,#typer input')}
 function hover(){const el=under();if(el!==tc.hov){tc.hov&&tc.hov.classList.remove('hover');tc.hov=el;el&&el.classList.add('hover')}}
 function showCur(){const c=$('cur');clearTimeout(tc.hideT);c.classList.add('show');tc.hideT=setTimeout(()=>{c.classList.remove('show');tc.hov&&tc.hov.classList.remove('hover');tc.hov=null},3500)}
 $('tpad').addEventListener('pointerdown',e=>{if(tc.id!==null)return;tc.id=e.pointerId;tc.lx=e.clientX;tc.ly=e.clientY;tc.moved=0;tc.t0=Date.now();$('tpad').setPointerCapture(e.pointerId);showCur();curEl();hover();$('cur').classList.add('down')});
@@ -691,7 +692,7 @@ $('tpad').addEventListener('pointermove',e=>{if(e.pointerId!==tc.id)return;const
   const v=Math.hypot(dx,dy),g=S.sens*(1+Math.min(v,40)/25);tc.moved+=v;
   tc.x=Math.min(.995,Math.max(.005,tc.x+dx*g/innerWidth));tc.y=Math.min(.995,Math.max(.005,tc.y+dy*g/innerHeight));curEl();showCur();hover()});
 function tEnd(e,cancel){if(e.pointerId!==tc.id)return;tc.id=null;$('cur').classList.remove('down');store.set('curX',tc.x);store.set('curY',tc.y);if(cancel)return;
-  if(tc.moved>12){const el=under();if(el){el.classList.remove('hover');el.click()}showCur();return}
+  if(tc.moved>12){const el=under();if(el){el.classList.remove('hover');if(el.tagName==='INPUT')el.focus();else el.click()}showCur();return}
   if(Date.now()-tc.t0>600){openSheet();return}
   quickTap()}
 $('tpad').addEventListener('pointerup',e=>tEnd(e));$('tpad').addEventListener('pointercancel',e=>tEnd(e,true));
