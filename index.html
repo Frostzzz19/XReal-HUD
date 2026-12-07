@@ -143,6 +143,20 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
 .note{font-size:13px;color:var(--dim);margin-top:18px;max-width:70ch}
 #typer{display:none;position:fixed;left:0;right:0;bottom:0;z-index:11;background:#000;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:10px;border-top:1px solid #173a4d}
 #typer.open{display:flex}#typer input{flex:1}
+/* HUD keyboard: lives in the empty side; slide your thumb to a key (it lifts and glows), let go to type it */
+#kb{display:none;position:fixed;z-index:8;left:calc(14px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));
+width:calc(100vw - var(--colw)*var(--k) - 150*var(--k) - 28px);max-width:720px;touch-action:none;user-select:none;-webkit-user-select:none}
+body.lside #kb{left:auto;right:calc(14px + env(safe-area-inset-right))}
+body.kbon #kb{display:block}body.kbon #typer{display:none!important}
+#kbT{font:500 clamp(14px,3.2vh,22px)/1.3 Inter,sans-serif;color:var(--ink);border-bottom:1px solid var(--line);padding:6px 4px 8px;margin-bottom:8px;min-height:2.2em;white-space:nowrap;overflow:hidden}#kbT::after{content:"▍";color:var(--sig);animation:blink 1s steps(2) infinite}
+#kbM{font:500 12px Inter,sans-serif;color:var(--dim);margin-bottom:4px}
+.kr{display:flex;gap:4px;margin-top:4px;justify-content:center}
+.k{flex:1 1 0;height:clamp(30px,10vh,52px);display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:7px;
+font:500 clamp(13px,3.4vh,20px)/1 Inter,sans-serif;color:var(--ink);background:#000;transition:transform .06s}
+.k.w{flex-grow:1.6;color:var(--dim);font-size:clamp(11px,2.6vh,15px)}.k.sp{flex-grow:5}.k.go{color:var(--sig);border-color:var(--sig)}
+.k.on{background:var(--sig);color:#000;border-color:var(--sig);transform:translateY(-35%) scale(1.35);box-shadow:0 0 14px rgba(111,208,255,.7);position:relative;z-index:2}
+.k.w.on,.k.sp.on,.k.go.on{transform:translateY(-12%) scale(1.06)}body.kbon #ver{display:none}
+.k.lock{color:var(--sig);border-color:var(--sig)}
 @media (prefers-reduced-motion:reduce){#ring,#orb *{animation:none!important}#arrow svg{transition:none}#a span.busy::after{animation:none}}
 </style>
 </head>
@@ -161,10 +175,11 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-1925</div>
+<div id="ver">XClaude v2026.12.07-1940</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
+<div id="kb" aria-label="Keyboard"><div id="kbM"></div><div id="kbT"><span id="kbTx"></span></div><div id="kbK"></div></div>
 <div id="typer"><input id="tIn" type="text" enterkeyhint="send" placeholder="Ask Claude…" autocomplete="off"><button class="btn pri" id="tGo">Send</button><button class="btn" id="tX">Close</button></div>
 
 <div id="teleSheet" class="sheet" role="dialog" aria-label="Teleprompter script">
@@ -173,7 +188,7 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-1925 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-1940 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -188,12 +203,13 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
     <label class="f"><span>AudD token for song recognition (audd.io)</span><input id="sAudd" type="password" placeholder="optional" autocomplete="off"></label>
     <label class="chk"><input id="sTrack" type="checkbox">Trackpad mode: drag anywhere to move a cursor, let go to press</label>
     <label class="f"><span>Trackpad speed</span><input id="sSens" type="range" min="0.8" max="3" step="0.1"></label>
+    <label class="chk"><input id="sKb" type="checkbox">HUD keyboard: slide to a key, let go to type (instead of the phone keyboard)</label>
     <label class="chk"><input id="sSpeak" type="checkbox">Read answers aloud</label>
     <label class="chk"><input id="sBrief" type="checkbox">Morning briefing when first opened each day</label>
     <label class="chk"><input id="sDemo" type="checkbox">Demo route (no GPS)</label>
   </div>
   <div class="row"><button class="btn pri" id="sDone">Done</button><button class="btn" id="sFull">Full screen</button><button class="btn" id="sStop">Stop navigation</button></div>
-  <p class="note">Trackpad mode (on by default on phones and tablets): drag anywhere to move the cursor over a button and let go to press it, so you never have to look at the phone. A tap without dragging never turns on the microphone: it only pauses or resumes the open app. Use Ask › Talk to speak; the mic switches off by itself when you finish the sentence. Press and hold opens this setup. With trackpad mode off, the empty black side of the phone screen is a touchpad instead. Tap to talk, swipe up to type, swipe down to stop navigation, swipe left or right to hide or show the chat, press and hold for this setup. While an app is open, a tap pauses or resumes it (teleprompter, translation) and swiping up or down changes teleprompter speed. Keyboard on Windows: Space talk, T type, L look, G directions, V speed, C compass, B briefing, A apps, S settings, H hide chat, Esc close.</p>
+  <p class="note">Trackpad mode (on by default on phones and tablets): drag anywhere to move the cursor over a button and let go to press it, so you never have to look at the phone. A tap without dragging never turns on the microphone: it only pauses or resumes the open app. Typing uses the HUD keyboard on the empty side: slide your thumb to a key (it lifts and glows in the glasses) and let go to type it. Use Ask › Talk to speak; the mic switches off by itself when you finish the sentence. Press and hold opens this setup. With trackpad mode off, the empty black side of the phone screen is a touchpad instead. Tap to talk, swipe down to stop navigation, swipe left or right to hide or show the chat, press and hold for this setup. While an app is open, a tap pauses or resumes it (teleprompter, translation) and swiping up or down changes teleprompter speed. Keyboard on Windows: Space talk, T type, L look, G directions, V speed, C compass, B briefing, A apps, S settings, H hide chat, Esc close.</p>
   <p class="note">Your API key stays in this browser only. Map search uses OpenStreetMap Nominatim, routes use the OSRM servers at routing.openstreetmap.de, and weather comes from Open-Meteo. Timers and reminders only fire while the HUD is open on screen. Flights come from adsb.lol (OpenSky as backup), song recognition from AudD with your own token, and lyrics from LRCLIB.</p>
 </div>
 
@@ -202,7 +218,7 @@ input[type=range]{width:100%;accent-color:var(--sig);min-height:44px}
 const $=id=>document.getElementById(id);
 let barReady=false;
 const store={get(k,d){try{const v=localStorage.getItem('halo.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('halo.'+k,JSON.stringify(v))}catch{}}};
-const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',false),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),range:store.get('range',15),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6)};
+const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',false),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),range:store.get('range',15),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6),kb:store.get('kb',matchMedia('(pointer: coarse)').matches)};
 const inClaude=!!(window.claude&&typeof window.claude.use==='function');
 let sample=null,dict=null;
 if(inClaude){claude.use('sample').then(s=>{sample=s;status()}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;wireDict()}).catch(()=>{})}
@@ -214,8 +230,8 @@ function apply(){
   document.documentElement.style.setProperty('--scale',S.scale);document.documentElement.style.setProperty('--glow',S.glow);
   status();
 }
-function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sTrack').checked=S.track;$('sSens').value=S.sens;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
-function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,track:$('sTrack').checked,sens:+$('sSens').value,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim()});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
+function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sTrack').checked=S.track;$('sKb').checked=S.kb;$('sSens').value=S.sens;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
+function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,track:$('sTrack').checked,kb:$('sKb').checked,sens:+$('sSens').value,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim()});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
 for(const id of ['sEye','sScale','sGlow'])$(id).addEventListener('input',()=>{S.eye=$('sEye').value;S.scale=+$('sScale').value;S.glow=+$('sGlow').value;apply()});
 $('sDone').onclick=closeSheet;
 function goFull(){const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return Promise.resolve();
@@ -341,8 +357,29 @@ function talk(){
 }
 
 /* ---------- typing ---------- */
-function openType(){$('typer').classList.add('open');$('tIn').value='';$('tIn').focus()}
-function closeType(){$('typer').classList.remove('open');$('tIn').blur()}
+function openType(){$('typer').classList.add('open');$('tIn').value='';$('tIn').readOnly=!!S.kb;$('tIn').inputMode=S.kb?'none':'text';if(S.kb){kbOpen()}else $('tIn').focus()}
+function closeType(){$('typer').classList.remove('open');$('tIn').blur();document.body.classList.remove('kbon')}
+/* ---------- HUD keyboard ---------- */
+const KB={abc:[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['⇧','z','x','c','v','b','n','m','⌫'],['123','space','✕','Send']],
+ num:[['1','2','3','4','5','6','7','8','9','0'],['-','/',':',';','(',')','£','&','@','"'],['.',',','?','!',"'",'#','%','+','⌫'],['ABC','space','✕','Send']]};
+const kb={set:'abc',shift:true,key:null,id:null};
+function kbOpen(){document.body.classList.add('kbon');kb.set='abc';kb.shift=!$('tIn').value;kbKeys();kbDraw()}
+function kbDraw(){const v=$('tIn').value;$('kbTx').textContent=v.length>48?'…'+v.slice(-47):v;$('kbM').textContent=$('tIn').placeholder}
+function kbKeys(){const box=$('kbK');box.textContent='';for(const row of KB[kb.set]){const r=document.createElement('div');r.className='kr';
+  for(const k of row){const b=document.createElement('div');b.className='k'+(k.length>1&&k!=='⇧'&&k!=='⌫'?' w':'')+(k==='space'?' sp':'')+(k==='Send'?' go':'')+(k==='⇧'&&kb.shift?' lock':'');
+    b.dataset.k=k;b.textContent=k==='space'?'space':(kb.shift&&k.length===1?k.toUpperCase():k);r.append(b)}box.append(r)}}
+function kbAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest&&el.closest('#kb .k')}
+function kbHi(el){if(kb.key===el)return;kb.key&&kb.key.classList.remove('on');kb.key=el;el&&el.classList.add('on')}
+function kbPress(k){const t=$('tIn');
+  if(k==='⌫')t.value=t.value.slice(0,-1);else if(k==='space')t.value+=' ';else if(k==='⇧'){kb.shift=!kb.shift;kbKeys()}
+  else if(k==='123'){kb.set='num';kbKeys()}else if(k==='ABC'){kb.set='abc';kbKeys()}else if(k==='✕'){closeType();return}else if(k==='Send'){sendType();return}
+  else{t.value+=kb.shift?k.toUpperCase():k;if(kb.shift&&kb.set==='abc'){kb.shift=false;kbKeys()}}
+  if(k==='space'&&/[.?!] $/.test(t.value)&&kb.set==='abc'&&!kb.shift){kb.shift=true;kbKeys()}
+  kbDraw()}
+$('kb').addEventListener('pointerdown',e=>{if(kb.id!==null)return;kb.id=e.pointerId;$('kb').setPointerCapture(e.pointerId);kbHi(kbAt(e.clientX,e.clientY));e.preventDefault()});
+$('kb').addEventListener('pointermove',e=>{if(e.pointerId===kb.id)kbHi(kbAt(e.clientX,e.clientY))});
+$('kb').addEventListener('pointerup',e=>{if(e.pointerId!==kb.id)return;kb.id=null;const el=kb.key;kbHi(null);if(el)kbPress(el.dataset.k)});
+$('kb').addEventListener('pointercancel',e=>{if(e.pointerId===kb.id){kb.id=null;kbHi(null)}});
 function sendType(){const v=$('tIn').value;closeType();if(typer.mode==='nav')startNav(v).then(r=>r.error&&toast(r.error));else if(typer.mode==='lyrics')lyricsSearch(v);else ask(v)}
 const typer={mode:'ask'};
 $('tGo').onclick=sendType;$('tX').onclick=closeType;
@@ -643,7 +680,7 @@ const IC={ask:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',talk:'<path d=
  plane:'<path d="M21 15v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5.5z"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
  tele:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',trans:'<path d="M4 5h8M8 3v2M5.5 5c1 3 3.5 6 6.5 7M10.5 5C9.5 9 7 12 4 13"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
  zin:'<path d="M12 5v14M5 12h14"/>',zout:'<path d="M5 12h14"/>',swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>'};
-function typeAsk(pre){typer.mode='ask';$('tIn').placeholder='Ask Claude…';openType();if(pre){$('tIn').value=pre;$('tIn').setSelectionRange(pre.length,pre.length)}}
+function typeAsk(pre){typer.mode='ask';$('tIn').placeholder='Ask Claude…';openType();if(pre){$('tIn').value=pre;if(S.kb)kbDraw();else $('tIn').setSelectionRange(pre.length,pre.length)}}
 function navBtn(){if(nav.on){stopNav();toast('Navigation stopped');return}typer.mode='nav';$('tIn').placeholder='Where to?';openType()}
 /* four categories, each opening sub-buttons; Back returns. [label, icon, action, isOn?, staysOpen?] */
 const MENU={
@@ -669,7 +706,7 @@ let sx=0,sy=0,st0=0;
 $('pad').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st0=Date.now()});
 $('pad').addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy,ad=Math.max(Math.abs(dx),Math.abs(dy));
   const A=curApp&&APPS[curApp];
-  if(ad>50){if(A&&A.swipe&&Math.abs(dy)>Math.abs(dx)){A.swipe(dy);return}if(Math.abs(dy)>Math.abs(dx)){if(dy<0)typeAsk();else if(nav.on){stopNav();toast('Navigation stopped')}}else document.body.classList.toggle('min');return}
+  if(ad>50){if(A&&A.swipe&&Math.abs(dy)>Math.abs(dx)){A.swipe(dy);return}if(Math.abs(dy)>Math.abs(dx)){if(dy<0){}else if(nav.on){stopNav();toast('Navigation stopped')}}else document.body.classList.toggle('min');return}
   if(Date.now()-st0>600){openSheet();return}
   if(A&&A.tap){A.tap();return}
   talk();
@@ -692,7 +729,7 @@ $('tpad').addEventListener('pointermove',e=>{if(e.pointerId!==tc.id)return;const
   const v=Math.hypot(dx,dy),g=S.sens*(1+Math.min(v,40)/25);tc.moved+=v;
   tc.x=Math.min(.995,Math.max(.005,tc.x+dx*g/innerWidth));tc.y=Math.min(.995,Math.max(.005,tc.y+dy*g/innerHeight));curEl();showCur();hover()});
 function tEnd(e,cancel){if(e.pointerId!==tc.id)return;tc.id=null;$('cur').classList.remove('down');store.set('curX',tc.x);store.set('curY',tc.y);if(cancel)return;
-  if(tc.moved>12){const el=under();if(el){el.classList.remove('hover');if(el.tagName==='INPUT')el.focus();else el.click()}showCur();return}
+  if(tc.moved>12){const el=under();if(el){el.classList.remove('hover');if(el.tagName==='INPUT'){if(!S.kb)el.focus()}else el.click()}showCur();return}
   if(Date.now()-tc.t0>600){openSheet();return}
   quickTap()}
 $('tpad').addEventListener('pointerup',e=>tEnd(e));$('tpad').addEventListener('pointercancel',e=>tEnd(e,true));
