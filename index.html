@@ -93,6 +93,14 @@ body.lside #dots{justify-content:flex-start}
 #dial line{stroke:var(--sig)}#dial .o{fill:none;stroke:var(--line);stroke-width:1}#dial .x{stroke:var(--line);stroke-width:.8}
 #dial text{fill:var(--dim);font:600 13px 'Chakra Petch',sans-serif;text-anchor:middle}#dial text.n{fill:var(--sig);font-size:17px}#dial text.s{font-size:8px;font-weight:500}
 #dial .lub{fill:var(--ink)}#dial text.h{fill:var(--ink);font-size:22px}
+.fa-g{display:grid;grid-template-columns:1fr 1fr;gap:calc(8*var(--k));align-content:start}
+.fa{font:500 calc(22*var(--k))/1.2 Inter,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:calc(8*var(--k));padding:calc(9*var(--k)) calc(12*var(--k));text-align:left;cursor:pointer}
+.fa.hover,.fa:active{border-color:var(--sig);color:var(--sig);background:rgba(111,208,255,.08)}
+.fa-s{display:flex;flex-direction:column;height:100%;gap:calc(14*var(--k))}
+.fa-n{font:600 calc(60*var(--k))/1 'Chakra Petch',sans-serif;color:var(--sig);text-shadow:0 0 calc(14*var(--k)) rgba(111,208,255,.5)}
+.fa-c{font-size:calc(36*var(--k));line-height:1.3;color:var(--ink)}
+.fa-x{font-size:calc(22*var(--k));line-height:1.3;color:var(--dim);margin-top:auto}
+.fa-p{display:flex;gap:calc(6*var(--k))}.fa-p i{flex:1;height:calc(4*var(--k));background:var(--line);border-radius:2px}.fa-p i.on{background:var(--sig)}
 #rad{position:absolute;left:0;top:0;width:100%;height:100%}
 .tele{position:absolute;left:0;right:0;top:0;font-size:calc(40*var(--k));line-height:1.4;will-change:transform;white-space:pre-wrap}
 .tele-fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000,transparent 18%,transparent 82%,#000)}
@@ -181,7 +189,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-2030</div>
+<div id="ver">XClaude v2026.12.07-2045</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -194,7 +202,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2030 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2045 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -659,6 +667,35 @@ $('teleClr').onclick=()=>{$('teleTx').value=''};
 $('telePaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t)return toast('Clipboard is empty');$('teleTx').value=t;toast('Pasted')}catch{toast('Paste not allowed here')}};
 $('teleType').onclick=()=>{const v=$('teleTx').value;$('teleSheet').classList.remove('open');typer.mode='tele';$('tIn').placeholder='Teleprompter script';openType();$('tIn').value=v;if(S.kb)kbDraw()};
 
+
+/* First aid: offline step cards, field-notebook style. General guidance only, not a substitute for training. */
+const AID=[
+ ['Emergency check','Check for danger to you and them first. Stay safe.|Try to wake them: speak loudly, tap their shoulders.|Shout for help. Call 999 or 112 (911 in the US). Use speaker.|Open the airway: one hand on forehead, tilt head back, lift chin.|Look, listen and feel for normal breathing for up to 10 seconds.|Not breathing normally? Start CPR (see CPR).|Breathing? Check for bleeding, then put them in the Recovery position.'],
+ ['CPR (adult)','Call 999 or 112 on speaker. Send someone for a defibrillator (AED).|Kneel beside them. Heel of one hand in the centre of the chest, other hand on top.|Arms straight. Push hard and fast: 5 to 6 cm deep, 100 to 120 per minute.|Let the chest come back up fully after each push.|Trained? Give 30 pushes, then 2 rescue breaths. If not, keep pushing non-stop.|When the AED arrives, switch it on and do what it says.|Do not stop until help takes over or they start breathing normally.'],
+ ['Choking (adult)','Ask: are you choking? If they can cough, tell them to keep coughing.|Cannot cough or breathe: lean them forward.|Give up to 5 sharp back blows between the shoulder blades with the heel of your hand.|Still stuck: stand behind, fist just above the belly button, other hand over it.|Pull sharply in and up, up to 5 times.|Repeat 5 back blows and 5 thrusts.|If they go unresponsive: call 999 or 112 and start CPR.'],
+ ['Severe bleeding','Call 999 or 112.|Press hard on the wound with a pad or cloth. Use gloves if you have them.|Keep pressing. If blood soaks through, add more on top. Do not lift the first pad.|Bandage firmly over the pad.|Limb still bleeding badly? Tourniquet 5 to 7 cm above the wound, not on a joint. Tighten until bleeding stops.|Note the time it went on.|Lie them down and keep them warm. Watch for Shock.'],
+ ['Recovery position','Use when they are breathing but unresponsive.|Kneel beside them. Arm nearest you out at a right angle, palm up.|Far arm across the chest, back of the hand against their near cheek.|Bend their far knee up, foot flat.|Pull the bent knee towards you to roll them onto their side.|Tilt the head back so the airway stays open.|Keep checking breathing until help arrives.'],
+ ['Shock','Signs: pale, cold clammy skin, fast weak pulse, fast breathing, confusion.|Call 999 or 112.|Treat the cause, such as bleeding.|Lie them down. Raise and support their legs if it does not hurt them.|Keep them warm with a coat or blanket.|Nothing to eat or drink.|Keep checking breathing. Be ready for CPR.'],
+ ['Burns','Cool the burn under cool running water for 20 minutes.|Remove rings, watches and clothing near it, unless stuck to the skin.|Cover loosely with cling film or a clean plastic bag.|No ice, creams or butter. Do not burst blisters.|Keep the rest of them warm.|Call 999 or 112 for large, deep, face, hand, chemical or electrical burns.'],
+ ['Broken bone','Tell them to keep still.|Support the injury in the position you found it.|Pad around it with clothing or a rolled towel.|Do not try to straighten it.|Open wound over the bone? Cover it with a clean dressing.|Call 999 or 112 for a leg, hip, neck, back or open break.|Check the skin beyond the injury stays warm and pink.'],
+ ['Hypothermia','Signs: shivering, pale cold skin, slurred speech, confusion, slow breathing.|Get them out of the cold and wind. Insulate them from the ground.|Swap wet clothes for dry ones.|Wrap in blankets or a foil sheet. Cover the head.|Warm them slowly. No direct heat, no rubbing.|If alert, give warm sweet drinks. No alcohol.|Call 999 or 112 if severe. Be ready for CPR.'],
+ ['Heatstroke','Signs: hot skin, headache, confusion, fast pulse, may stop sweating.|Call 999 or 112.|Move them somewhere cool. Remove outer clothing.|Cool fast: wet the skin and fan them. Cold packs at neck, armpits and groin.|If alert, give sips of cool water.|Keep cooling until help arrives.'],
+ ['Stroke (FAST)','Face: has one side of the face dropped? Ask them to smile.|Arms: can they lift both arms and keep them up?|Speech: is their speech slurred or confused?|Time: call 999 or 112 straight away if you see any of these.|Note the time the symptoms started.|Keep them comfortable. Nothing to eat or drink.'],
+ ['Heart attack','Signs: chest pain or pressure, may spread to arms, jaw, back or belly. Sweaty, breathless.|Call 999 or 112.|Sit them down, leaning back, knees bent.|If not allergic, give one 300 mg aspirin to chew slowly.|Help them take their own angina spray if they have one.|Keep them calm. Be ready for CPR.'],
+ ['Allergy (anaphylaxis)','Signs: swelling of face or throat, trouble breathing, rash, feeling faint.|Call 999 or 112. Say anaphylaxis.|Use their adrenaline auto-injector into the outer thigh.|Breathing hard: let them sit up. Feeling faint: lie them down, legs raised.|No better after 5 minutes? Give a second injector if they have one.|Be ready for CPR.'],
+ ['Seizure','Do not hold them down. Put nothing in their mouth.|Move hard or sharp things away. Cushion their head.|Time the seizure.|When it stops, put them in the Recovery position.|Stay with them and reassure them.|Call 999 or 112 if over 5 minutes, a first seizure, injured, or not waking up.'],
+ ['Sprain','Rest: stop and take the weight off it.|Ice: cold pack wrapped in cloth, 20 minutes at a time.|Compress: firm, not tight, bandage.|Elevate: raise it above the heart.|Get it checked if they cannot put weight on it.'],
+].map(([t,b])=>({t,s:b.split('|')}));
+const fa={i:-1,st:0};
+function aidList(){fa.i=-1;appView('First aid','999 · 112 · 911');const v=$('appV');v.textContent='';const g=document.createElement('div');g.className='fa-g';
+  AID.forEach((a,i)=>{const b=document.createElement('button');b.className='fa';b.textContent=a.t;b.onclick=()=>aidOpen(i);g.append(b)});v.append(g);openMenu('app-aid')}
+function aidOpen(i){fa.i=i;fa.st=0;aidDraw();openMenu('app-aidstep')}
+function aidDraw(){const a=AID[fa.i],v=$('appV');appView(a.t,`Step ${fa.st+1} of ${a.s.length}`);v.textContent='';const d=document.createElement('div');d.className='fa-s';
+  const n=document.createElement('div');n.className='fa-n';n.textContent=fa.st+1;const c=document.createElement('div');c.className='fa-c';c.textContent=a.s[fa.st];d.append(n,c);
+  if(fa.st+1<a.s.length){const x=document.createElement('div');x.className='fa-x';x.textContent='Next: '+a.s[fa.st+1];d.append(x)}
+  const bar=document.createElement('div');bar.className='fa-p';bar.innerHTML=a.s.map((_,k)=>`<i class="${k<=fa.st?'on':''}"></i>`).join('');d.append(bar);v.append(d)}
+function aidStep(d){if(fa.i<0)return;const n=AID[fa.i].s.length;fa.st=Math.max(0,Math.min(n-1,fa.st+d));aidDraw()}
+
 /* Live translation: listen continuously, translate each finished phrase with Claude */
 const tr={on:false,rec:null,items:[],buf:''};
 function drawTr(partial){const v=$('appV');v.textContent='';const w=document.createElement('div');w.className='tr';
@@ -682,6 +719,7 @@ const APPS={
  flights:{start(){appView('Flight radar','');$('appV').innerHTML='<canvas id="rad"></canvas>';radar.ro=new ResizeObserver(drawRadar);radar.ro.observe($('appV'));radarTick();radar.timer=setInterval(radarTick,inClaude?2000:12000)},
    stop(){clearInterval(radar.timer);radar.ro&&radar.ro.disconnect()}},
  lyrics:{start(){appView('Song lyrics','');msg(inClaude?'Song recognition and lyrics need the online version of the HUD.':'Tap Listen while a song plays, or Search by name.')},stop(){clearInterval(ly.timer);ly.lines=[];tp.play=false;tp.el=null;try{ly.rec&&ly.rec.state==='recording'&&ly.rec.stop()}catch{}},tap(){if(tp.el)teleToggle()}},
+ aid:{start:aidList,stop(){},tap(){aidStep(1)},swipe(d){aidStep(d<0?1:-1)}},
  tele:{start(){appView('Teleprompter','');teleStart(store.get('tele','Welcome to the XClaude teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.'),'Teleprompter')},stop(){tp.play=false;tp.el=null;cancelAnimationFrame(tp.raf)},tap:teleToggle,swipe(d){teleSpeed(d<0?10:-10)}},
  compass:{start(){appView('Compass','');const v=$('appV');v.innerHTML=dialSVG();dialA=0;drawDial()},stop(){}},
  trans:{start(){appView('Live translation','');trStart()},stop(){trStop()},tap(){tr.on?trStop():trStart()}},
@@ -700,21 +738,24 @@ const IC={ask:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',talk:'<path d=
  back:'<path d="M15 5l-7 7 7 7"/>',apps:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
  plane:'<path d="M21 15v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5.5z"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
  tele:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',trans:'<path d="M4 5h8M8 3v2M5.5 5c1 3 3.5 6 6.5 7M10.5 5C9.5 9 7 12 4 13"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
+ aid:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/>',next:'<path d="M9 5l7 7-7 7"/>',
  zin:'<path d="M12 5v14M5 12h14"/>',zout:'<path d="M5 12h14"/>',swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>'};
 function typeAsk(pre){typer.mode='ask';$('tIn').placeholder='Ask Claude…';openType();if(pre){$('tIn').value=pre;if(S.kb)kbDraw();else $('tIn').setSelectionRange(pre.length,pre.length)}}
 function navBtn(){if(nav.on){stopNav();toast('Navigation stopped');return}typer.mode='nav';$('tIn').placeholder='Where to?';openType()}
 /* four categories, each opening sub-buttons; Back returns. [label, icon, action, isOn?, staysOpen?] */
 const MENU={
- main:[['Ask','ask',()=>openMenu('ask')],['Navigate','nav',()=>openMenu('nav'),()=>nav.on||S.spd||S.cmp],[()=>curApp?APPNAME[curApp]:'Apps','apps',()=>openMenu(curApp?'app-'+curApp:'apps'),()=>!!curApp],['Settings','set',openSheet]],
+ main:[['Ask','ask',()=>openMenu('ask')],['Navigate','nav',()=>openMenu('nav'),()=>nav.on||S.spd||S.cmp],[()=>curApp?APPNAME[curApp]:'Apps','apps',()=>openMenu(curApp?(curApp==='aid'&&fa.i>=0?'app-aidstep':'app-'+curApp):'apps'),()=>!!curApp],['Settings','set',openSheet]],
  ask:[[()=>listening?'Listening…':'Talk','talk',talk,()=>listening,1],['Type','type',()=>typeAsk()],['Briefing','sun',()=>ask('Brief me')],['Timer','timer',()=>typeAsk('Set a timer for ')]],
  nav:[[()=>nav.on?'End route':'Directions','nav',navBtn,()=>nav.on],['Speed','spd',()=>speedOn(!S.spd),()=>S.spd,1],['Compass','cmp',()=>{if(S.cmp&&curApp!=='compass')openApp('compass');else compassOn(!S.cmp)},()=>S.cmp,1]],
- apps:[['Flight radar','plane',()=>openApp('flights')],['Song lyrics','music',()=>openApp('lyrics')],['Look and ask','look',()=>$('cam').click()],['Teleprompter','tele',()=>openApp('tele')],['Live translate','trans',()=>openApp('trans')]],
+ apps:[['Flight radar','plane',()=>openApp('flights')],['Song lyrics','music',()=>openApp('lyrics')],['Look and ask','look',()=>$('cam').click()],['Teleprompter','tele',()=>openApp('tele')],['Live translate','trans',()=>openApp('trans')],['First aid','aid',()=>openApp('aid')]],
  'app-flights':[['Closer','zin',()=>{S.range=[10,25,50,100][Math.max(0,[10,25,50,100].indexOf(S.range)-1)];store.set('range2',S.range);radarTick()},null,1],['Wider','zout',()=>{S.range=[10,25,50,100][Math.min(3,[10,25,50,100].indexOf(S.range)+1)];store.set('range2',S.range);radarTick()},null,1],['Close app','x',()=>closeApp()]],
  'app-lyrics':[['Listen','music',lyricsListen,null,1],['Search','type',()=>{typer.mode='lyrics';$('tIn').placeholder='Song and artist';openType()},null,1],['Close app','x',()=>closeApp()]],
  'app-tele':[[()=>tp.play?'Pause':'Play','tele',teleToggle,()=>tp.play,1],['Slower','zout',()=>teleSpeed(-10),null,1],['Faster','zin',()=>teleSpeed(10),null,1],['Edit script','type',teleEdit,null,1],['Close app','x',()=>closeApp()]],
+ 'app-aid':[['Close app','x',()=>closeApp()]],
+ 'app-aidstep':[['Next step','next',()=>aidStep(1),null,1],['Previous step','back',()=>aidStep(-1),null,1],['All topics','apps',aidList,null,1],['Close app','x',()=>closeApp()]],
  'app-compass':[['Compass off','cmp',()=>compassOn(false)],['Hide dial','x',()=>closeApp()]],
  'app-trans':[[()=>tr.on?'Pause':'Listen','talk',()=>tr.on?trStop():trStart(),()=>tr.on,1],['Swap languages','swap',()=>{const f=S.from,t=S.to;const toCode=[...$('sFrom').options].find(o=>o.textContent===t)?.value;const fromName=[...$('sFrom').options].find(o=>o.value===f)?.textContent;if(toCode&&fromName){S.from=toCode;S.to=fromName;store.set('from',S.from);store.set('to',S.to);const was=tr.on;trStop();if(was)trStart();else appSub(`${t} → ${fromName}`)}},null,1],['Close app','x',()=>closeApp()]]};
-const APPNAME={compass:'Compass',flights:'Flight radar',lyrics:'Song lyrics',tele:'Teleprompter',trans:'Live translate'};
+const APPNAME={aid:'First aid',compass:'Compass',flights:'Flight radar',lyrics:'Song lyrics',tele:'Teleprompter',trans:'Live translate'};
 let menu='main',menuT;
 function openMenu(m){menu=m;renderBar();clearTimeout(menuT);if(m!=='main'&&!m.startsWith('app-'))menuT=setTimeout(()=>openMenu('main'),12000)}
 function renderBar(){const bar=$('bar');bar.textContent='';
@@ -744,7 +785,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const tc={x:store.get('curX',.8),y:store.get('curY',.85),lx:0,ly:0,moved:0,t0:0,id:null,hideT:0,hov:null};
 function curEl(){const c=$('cur');c.style.transform=`translate(${tc.x*innerWidth}px,${tc.y*innerHeight}px)`}
 function under(){const x=tc.x*innerWidth,y=tc.y*innerHeight;$('tpad').style.pointerEvents='none';const el=document.elementFromPoint(x,y);$('tpad').style.pointerEvents='';
-  return el&&el.closest&&el.closest('#bar button,.card,#typer button,#typer input,#q,#kb .k,#teleSheet .btn,#teleTx')}
+  return el&&el.closest&&el.closest('#appV .fa,#bar button,.card,#typer button,#typer input,#q,#kb .k,#teleSheet .btn,#teleTx')}
 function hover(){let el=under();if(el&&el.classList.contains('k')){kbHi(el);el=null}else if(kb.id===null)kbHi(null);if(el!==tc.hov){tc.hov&&tc.hov.classList.remove('hover');tc.hov=el;el&&el.classList.add('hover')}}
 function showCur(){const c=$('cur');clearTimeout(tc.hideT);c.classList.add('show');tc.hideT=setTimeout(()=>{c.classList.remove('show');tc.hov&&tc.hov.classList.remove('hover');tc.hov=null},3500)}
 $('tpad').addEventListener('pointerdown',e=>{if(tc.id!==null)return;tc.id=e.pointerId;tc.lx=e.clientX;tc.ly=e.clientY;tc.moved=0;tc.t0=Date.now();$('tpad').setPointerCapture(e.pointerId);showCur();curEl();hover();$('cur').classList.add('down')});
