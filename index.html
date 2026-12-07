@@ -98,6 +98,11 @@ body.lside #dots{justify-content:flex-start}
 .fa.hover,.fa:active{border-color:var(--sig);color:var(--sig);background:rgba(111,208,255,.08)}
 .fa-g.big .fa{font-size:calc(30*var(--k));padding:calc(18*var(--k))}.fa-g.one{grid-template-columns:1fr;overflow:auto;max-height:100%}
 .fa.nt{display:flex;justify-content:space-between;gap:calc(12*var(--k))}.fa.nt em{font-style:normal;color:var(--sig);white-space:nowrap}.fa.nt.del{border-color:var(--warn);color:var(--warn)}
+.pc{width:100%;border-collapse:separate;border-spacing:calc(4*var(--k));table-layout:fixed}
+.pc th{font:600 calc(19*var(--k))/1.1 'Chakra Petch',sans-serif;color:var(--sig);padding:calc(4*var(--k));text-align:center}.pc th:first-child{width:18%}.pc th.r{text-align:left}
+.pc small{display:block;font:400 calc(14*var(--k))/1.2 Inter,sans-serif;color:var(--dim);margin-top:calc(2*var(--k))}
+.pc td{font-size:calc(17*var(--k));line-height:1.3;color:var(--ink);padding:calc(8*var(--k));border-radius:4px;vertical-align:top}
+.pc td.t0{background:rgba(111,208,255,.10)}.pc td.t1{background:rgba(111,208,255,.18)}.pc td.t2{background:rgba(255,200,87,.16)}.pc td.t3{background:rgba(255,140,60,.22)}
 .hx,.gx{width:100%;border-collapse:separate;border-spacing:calc(3*var(--k)) calc(2*var(--k));font:500 calc(18*var(--k))/1 'Chakra Petch',sans-serif;color:var(--ink)}
 .hx th,.gx th{color:var(--dim);font-weight:500;padding:calc(4*var(--k));text-align:center}.gx th:first-child{text-align:left;font:400 calc(18*var(--k))/1 Inter,sans-serif;color:var(--ink);white-space:nowrap}
 .hx td{text-align:center;padding:calc(7*var(--k)) 0;border-radius:3px;background:#0a1a22}
@@ -198,7 +203,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-2100</div>
+<div id="ver">XClaude v2026.12.07-2110</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -211,7 +216,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2100 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2110 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -703,7 +708,7 @@ const FIRE=[
  ['Putting it out','Let it burn down to ash if you can.|Drown it: pour water over all of it, not just the red bits.|Stir the ashes and embers with a stick.|Drown it again.|Feel for heat with the back of your hand held above it. Never touch it.|If it is still warm, repeat. No water? Use soil or sand and stir, but do not just bury it.|Leave no trace: scatter cold ashes and cover the spot.'],
 ].map(([t,b])=>({t,s:b.split('|')}));
 const GROWM={Potatoes:{p:[2,3,4],h:[5,6,7,8,9]},Carrots:{s:[2,3,4,5,6],h:[5,6,7,8,9,10]},'Onion sets':{p:[2,3],h:[6,7,8]},Garlic:{p:[9,10],h:[5,6]},Lettuce:{s:[2,3,4,5,6,7],h:[4,5,6,7,8,9]},Peas:{s:[2,3,4,5],h:[5,6,7,8]},'Runner beans':{s:[4,5],h:[6,7,8,9]},Tomatoes:{s:[1,2,3],p:[4,5],h:[6,7,8,9]},Courgettes:{s:[3,4],p:[4,5],h:[6,7,8,9]},Beetroot:{s:[3,4,5,6],h:[5,6,7,8,9]},Spinach:{s:[2,3,4,5,6,7,8],h:[3,4,5,6,7,8,9,10]},Kale:{s:[3,4,5],p:[5,6],h:[8,9,10,11,0,1]},Radish:{s:[2,3,4,5,6,7,8],h:[3,4,5,6,7,8,9]},Leeks:{s:[2,3],p:[5,6],h:[9,10,11,0,1,2]}};
-const GUIDE=[{g:'First aid',items:AID},{g:'Fire',items:FIRE},{g:'Charts',items:[{t:'Heat and humidity',chart:'heat'},{t:'Growing calendar',chart:'grow'}]}];
+const GUIDE=[{g:'First aid',items:AID},{g:'Fire',items:FIRE},{g:'Charts',items:[{t:'Plant climate',chart:'heat'},{t:'Growing calendar',chart:'grow'}]}];
 const fa={g:-1,i:-1,st:0};
 function faBtns(list,fn,cls){const v=$('appV');v.textContent='';const g=document.createElement('div');g.className='fa-g'+(cls?' '+cls:'');
   list.forEach((t,i)=>{const b=document.createElement('button');b.className='fa';b.textContent=t;b.onclick=()=>fn(i);g.append(b)});v.append(g)}
@@ -716,12 +721,15 @@ function aidDraw(){const a=GUIDE[fa.g].items[fa.i],v=$('appV');appView(a.t,`Step
   if(fa.st+1<a.s.length){const x=document.createElement('div');x.className='fa-x';x.textContent='Next: '+a.s[fa.st+1];d.append(x)}
   const bar=document.createElement('div');bar.className='fa-p';bar.innerHTML=a.s.map((_,k)=>`<i class="${k<=fa.st?'on':''}"></i>`).join('');d.append(bar);v.append(d)}
 function aidStep(d){if(fa.g<0||fa.i<0)return;const it=GUIDE[fa.g].items[fa.i];if(it.chart)return;fa.st=Math.max(0,Math.min(it.s.length-1,fa.st+d));aidDraw()}
-function heatIdx(c,rh){const T=c*9/5+32;let hi=.5*(T+61+(T-68)*1.2+rh*.094);
-  if(hi>=80)hi=-42.379+2.04901523*T+10.14333127*rh-.22475541*T*rh-.00683783*T*T-.05481717*rh*rh+.00122874*T*T*rh+.00085282*T*rh*rh-.00000199*T*T*rh*rh;return (hi-32)*5/9}
-function heatChart(){appView('Heat and humidity','feels-like °C');const ts=[26,28,30,32,34,36,38,40,42],hs=[40,50,60,70,80,90,100];
-  const lv=x=>x>=54?4:x>=41?3:x>=32?2:x>=27?1:0;let h='<table class="hx"><tr><th>RH \\ °C</th>'+ts.map(t=>`<th>${t}</th>`).join('')+'</tr>';
-  for(const rh of hs){h+=`<tr><th>${rh}%</th>`+ts.map(t=>{const x=heatIdx(t,rh);return `<td class="l${lv(x)}">${x>=60?'60+':Math.round(x)}</td>`}).join('')+'</tr>'}
-  h+='</table><div class="hk"><span class="l1">Caution</span><span class="l2">Extreme caution</span><span class="l3">Danger</span><span class="l4">Extreme danger</span></div><div class="fa-x">Air temperature across, humidity down. The number is how hot it feels. Rest, drink water and find shade as it climbs.</div>';$('appV').innerHTML=h}
+const PLANTS={rows:[['Cold','under 10°C'],['Cool','10–18°C'],['Warm','18–27°C'],['Hot','over 27°C']],cols:[['Dry','under 40%'],['Moderate','40–70%'],['Humid','over 70%']],
+ cells:[['Garlic, onions, rye, kale','Kale, leeks, cabbage, parsnips','Spinach, sprouts, leeks, rhubarb'],
+  ['Wheat, barley, peas, lentils','Potatoes, carrots, beetroot, lettuce','Lettuce, celery, spinach, cabbage'],
+  ['Tomatoes, chickpeas, sunflowers, rosemary','Beans, courgettes, sweetcorn, peppers','Cucumbers, squash, pumpkins, beans'],
+  ['Millet, sorghum, melons, okra','Sweet potatoes, chillies, aubergine, peanuts','Rice, taro, ginger, cassava']]};
+function heatChart(){appView('Plant climate','temp × humidity');
+  let h='<table class="pc"><tr><th></th>'+PLANTS.cols.map(c=>`<th>${c[0]}<small>${c[1]}</small></th>`).join('')+'</tr>';
+  PLANTS.rows.forEach((rw,i)=>{h+=`<tr><th class="r">${rw[0]}<small>${rw[1]}</small></th>`+PLANTS.cells[i].map(x=>`<td class="t${i}">${x}</td>`).join('')+'</tr>'});
+  h+='</table><div class="fa-x">Average daytime temperature down the side, air humidity across the top. A rough guide to what grows well outdoors.</div>';$('appV').innerHTML=h}
 function growChart(){appView('Growing calendar','UK timings');const M='JFMAMJJASOND',now=new Date().getMonth();
   let h='<table class="gx"><tr><th></th>'+[...M].map((m,i)=>`<th class="${i===now?'now':''}">${m}</th>`).join('')+'</tr>';
   for(const k in GROWM){const g=GROWM[k];h+=`<tr><th>${k}</th>`+[...M].map((_,i)=>{const c=(g.h||[]).includes(i)?'h':(g.p||[]).includes(i)?'p':(g.s||[]).includes(i)?'s':'';return `<td class="${c}${i===now?' now':''}"></td>`}).join('')+'</tr>'}
