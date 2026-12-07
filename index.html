@@ -203,7 +203,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-2110</div>
+<div id="ver">XClaude v2026.12.07-2220</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -216,7 +216,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2110 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2220 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -564,7 +564,13 @@ function drawTape(){const h=heading(),box=$('cmp'),t=$('tape'),w=t.firstElementC
   if(h==null){$('cdeg').textContent='turn on location or move';t.style.transform=`translateX(${box.clientWidth/2-(24.5)*w}px)`;return}
   t.style.transform=`translateX(${box.clientWidth/2-((h+360)/15+.5)*w}px)`;$('cdeg').textContent=`${Math.round(h)}° ${CARD[Math.round(h/45)%8]}`}
 let raf=0;function refreshDir(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(S.spd)drawSpeed();if(S.cmp)drawTape();drawDial()})}
-function onOrient(e){const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?(360-e.alpha)%360:null);if(h!=null&&(sp.compass==null||Math.abs(h-sp.compass)>.8)){sp.compass=h;refreshDir()}}
+let orientOK=false,motionAsk=0;
+/* iPhone only shows the Motion permission prompt from a tap, so ask on the next tap until it is answered. */
+function askMotion(){const D=typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent;if(!D||!D.requestPermission||orientOK||motionAsk===2)return;
+  D.requestPermission().then(r=>{motionAsk=2;if(r!=='granted')toast('Compass needs Motion & Orientation access. Remove and re-add XClaude to the Home Screen to be asked again.')}).catch(()=>{})}
+for(const ev of ['touchend','click'])document.addEventListener(ev,()=>{if((S.cmp||S.spd)&&!orientOK)askMotion()},true);
+function scrAngle(){const a=screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0);return a}
+function onOrient(e){let h=e.webkitCompassHeading!=null?(e.webkitCompassHeading+scrAngle()+360)%360:(e.absolute&&e.alpha!=null?(360-e.alpha+scrAngle()+360)%360:null);if(h!=null)orientOK=true;if(h!=null&&(sp.compass==null||Math.abs(h-sp.compass)>.8)){sp.compass=h;refreshDir()}}
 let sensing=false;
 async function sensors(){
   const want=!!(S.spd||S.cmp);if(want===sensing)return;sensing=want;
