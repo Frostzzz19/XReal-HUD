@@ -203,7 +203,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.08-1515</div>
+<div id="ver">XClaude v2026.12.08-1520</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -216,7 +216,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1515 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1520 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -638,16 +638,20 @@ function drawRadar(){
   g.textAlign='left';g.font=`${fl*.85}px Inter,sans-serif`;const d45=Math.SQRT1_2;g.fillText(`${km/2} km`,cx+R0*.5*d45+3*dpr,cy+R0*.5*d45+fl*.9);g.fillText(`${km} km`,cx+R0*d45+3*dpr,cy+R0*d45+fl*.9);g.textAlign='center';
   for(const a of radar.planes){const ang=(a.b-hd)*rad,r=Math.min(1,a.d/km)*R0,x=cx+Math.sin(ang)*r,y=cy-Math.cos(ang)*r;
     g.save();g.translate(x,y);g.rotate((a.trk-hd)*rad);g.fillStyle='#6fd0ff';g.beginPath();g.moveTo(0,-9*dpr);g.lineTo(6*dpr,7*dpr);g.lineTo(0,3*dpr);g.lineTo(-6*dpr,7*dpr);g.closePath();g.fill();g.restore()}
+  if(radar.busy){const sa=(performance.now()/1000*2.2)%(Math.PI*2),gr=g.createConicGradient?g.createConicGradient(sa-Math.PI/2-0.9,cx,cy):null;
+    if(gr){gr.addColorStop(0,'rgba(111,208,255,0)');gr.addColorStop(0.143,'rgba(111,208,255,.28)');gr.addColorStop(0.1431,'rgba(111,208,255,0)');g.fillStyle=gr;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R0,sa-Math.PI/2-0.9,sa-Math.PI/2);g.closePath();g.fill()}
+    g.strokeStyle='rgba(111,208,255,.85)';g.lineWidth=1.5*dpr;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.sin(sa)*R0,cy-Math.cos(sa)*R0);g.stroke()}
   g.fillStyle='#e3f5ff';g.beginPath();g.arc(cx,cy,3*dpr,0,7);g.fill();
   const lx=cx+R0+f*1.2,F=Math.min(f,(W-lx-4*dpr)/11);g.textAlign='left';let y=cy-R0+F;
   if(radar.err){g.fillStyle='#ffc857';g.font=`${F*.8}px Inter,sans-serif`;for(const line of radar.err.split(' · ')){g.fillText(line.slice(0,40),lx,y);y+=F*1.2}return}
-  if(!radar.planes.length){g.fillStyle='#7fa8c2';g.font=`${F}px Inter,sans-serif`;g.fillText('No aircraft in range',lx,y);return}
+  if(!radar.planes.length){g.fillStyle='#7fa8c2';g.font=`${F}px Inter,sans-serif`;g.fillText(radar.at?'No aircraft in range':'Scanning…',lx,y);return}
   for(const a of radar.planes.slice(0,4)){const dir=CARD[Math.round(a.b/45)%8];
     g.fillStyle='#6fd0ff';g.font=`600 ${F*1.15}px "Chakra Petch",sans-serif`;g.fillText(a.cs||'—',lx,y);
     g.fillStyle='#e3f5ff';g.font=`${F*.85}px Inter,sans-serif`;g.fillText(`${a.alt?a.alt.toLocaleString()+' ft':'ground'}${a.type?' · '+a.type:''}`,lx,y+F*1.05);
     g.fillStyle='#7fa8c2';g.fillText(`${a.d.toFixed(1)} km ${dir} · ${Math.round(a.gs)} kt`,lx,y+F*2);y+=F*3.3}
 }
-async function radarTick(){radar.busy=true;try{await fetchPlanes();radar.err=null;appSub(`${radar.planes.length} aircraft · ${radar.src}`)}catch(e){radar.err=e.message||'flight data unavailable';appSub('flight data unavailable')}radar.busy=false;drawRadar()}
+function sweepLoop(){if(!radar.busy||curApp!=='flights')return;drawRadar();requestAnimationFrame(sweepLoop)}
+async function radarTick(){radar.busy=true;if(!radar.at)appSub('scanning…');else appSub(`${radar.planes.length} aircraft · ${radar.src} · updating`);requestAnimationFrame(sweepLoop);try{await fetchPlanes();radar.err=null;radar.at=Date.now();appSub(`${radar.planes.length} aircraft · ${radar.src}`)}catch(e){radar.err=e.message||'flight data unavailable';appSub('flight data unavailable')}radar.busy=false;drawRadar()}
 
 /* Song lyrics: record a few seconds, recognise with AudD, fetch synced lyrics from LRCLIB */
 const ly={lines:[],t0:0,timer:null,rec:null,plain:false};
@@ -796,7 +800,7 @@ function trStart(){
 function trStop(){tr.on=false;try{tr.rec&&tr.rec.stop()}catch{}tr.rec=null;if(dict&&dictMode==='trans'){dict.stop().catch(()=>{})}dictMode='ask';renderBar();if(curApp==='trans')drawTr()}
 
 const APPS={
- flights:{start(){appView('Flight radar','');$('appV').innerHTML='<canvas id="rad"></canvas>';radar.ro=new ResizeObserver(drawRadar);radar.ro.observe($('appV'));radarTick();radar.timer=setInterval(()=>{if(!radar.busy)radarTick()},inClaude?2000:12000)},
+ flights:{start(){radar.at=0;appView('Flight radar','');$('appV').innerHTML='<canvas id="rad"></canvas>';radar.ro=new ResizeObserver(drawRadar);radar.ro.observe($('appV'));radarTick();radar.timer=setInterval(()=>{if(!radar.busy)radarTick()},inClaude?2000:12000)},
    stop(){clearInterval(radar.timer);radar.ro&&radar.ro.disconnect()}},
  lyrics:{start(){appView('Song lyrics','');msg(inClaude?'Song recognition and lyrics need the online version of the HUD.':'Tap Listen while a song plays, or Search by name.')},stop(){clearInterval(ly.timer);ly.lines=[];tp.play=false;tp.el=null;try{ly.rec&&ly.rec.state==='recording'&&ly.rec.stop()}catch{}},tap(){if(tp.el)teleToggle()}},
  aid:{start:aidList,stop(){},tap(){aidStep(1)},swipe(d){aidStep(d<0?1:-1)}},
