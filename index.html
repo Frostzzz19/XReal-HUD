@@ -203,7 +203,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.08-1435</div>
+<div id="ver">XClaude v2026.12.08-1455</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -216,7 +216,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1435 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1455 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -639,13 +639,14 @@ function drawRadar(){
     g.save();g.translate(x,y);g.rotate((a.trk-hd)*rad);g.fillStyle='#6fd0ff';g.beginPath();g.moveTo(0,-9*dpr);g.lineTo(6*dpr,7*dpr);g.lineTo(0,3*dpr);g.lineTo(-6*dpr,7*dpr);g.closePath();g.fill();g.restore()}
   g.fillStyle='#e3f5ff';g.beginPath();g.arc(cx,cy,3*dpr,0,7);g.fill();
   const lx=cx+R0+f*1.2,F=Math.min(f,(W-lx-4*dpr)/11);g.textAlign='left';let y=cy-R0+F;
+  if(radar.err){g.fillStyle='#ffc857';g.font=`${F*.8}px Inter,sans-serif`;for(const line of radar.err.split(' · ')){g.fillText(line.slice(0,40),lx,y);y+=F*1.2}return}
   if(!radar.planes.length){g.fillStyle='#7fa8c2';g.font=`${F}px Inter,sans-serif`;g.fillText('No aircraft in range',lx,y);return}
   for(const a of radar.planes.slice(0,4)){const dir=CARD[Math.round(a.b/45)%8];
     g.fillStyle='#6fd0ff';g.font=`600 ${F*1.15}px "Chakra Petch",sans-serif`;g.fillText(a.cs||'—',lx,y);
     g.fillStyle='#e3f5ff';g.font=`${F*.85}px Inter,sans-serif`;g.fillText(`${a.alt?a.alt.toLocaleString()+' ft':'ground'}${a.type?' · '+a.type:''}`,lx,y+F*1.05);
     g.fillStyle='#7fa8c2';g.fillText(`${a.d.toFixed(1)} km ${dir} · ${Math.round(a.gs)} kt`,lx,y+F*2);y+=F*3.3}
 }
-async function radarTick(){try{await fetchPlanes();appSub(`${radar.planes.length} aircraft · ${radar.src}`)}catch(e){appSub(e.message||'flight data unavailable')}drawRadar()}
+async function radarTick(){try{await fetchPlanes();radar.err=null;appSub(`${radar.planes.length} aircraft · ${radar.src}`)}catch(e){radar.err=e.message||'flight data unavailable';appSub('flight data unavailable')}drawRadar()}
 
 /* Song lyrics: record a few seconds, recognise with AudD, fetch synced lyrics from LRCLIB */
 const ly={lines:[],t0:0,timer:null,rec:null,plain:false};
