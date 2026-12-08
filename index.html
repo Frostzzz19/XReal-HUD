@@ -203,7 +203,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.08-1455</div>
+<div id="ver">XClaude v2026.12.08-1500</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -216,7 +216,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1455 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1500 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -229,6 +229,7 @@ body.kbon #ver{display:none}
     <label class="f"><span>Live translation: they speak</span><select id="sFrom"><option value="en-GB">English</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option><option value="it-IT">Italian</option><option value="pt-PT">Portuguese</option><option value="nl-NL">Dutch</option><option value="pl-PL">Polish</option><option value="tr-TR">Turkish</option><option value="ar-SA">Arabic</option><option value="hi-IN">Hindi</option><option value="ja-JP">Japanese</option><option value="ko-KR">Korean</option><option value="zh-CN">Chinese</option></select></label>
     <label class="f"><span>Live translation: show me</span><select id="sTo"><option value="English">English</option><option value="Spanish">Spanish</option><option value="French">French</option><option value="German">German</option><option value="Italian">Italian</option><option value="Portuguese">Portuguese</option><option value="Dutch">Dutch</option><option value="Polish">Polish</option><option value="Turkish">Turkish</option><option value="Arabic">Arabic</option><option value="Hindi">Hindi</option><option value="Japanese">Japanese</option><option value="Korean">Korean</option><option value="Chinese">Chinese</option></select></label>
     <label class="f"><span>AudD token for song recognition (audd.io)</span><input id="sAudd" type="password" placeholder="optional" autocomplete="off"></label>
+    <label class="f"><span>Flight relay URL (for flight radar)</span><input id="sRelay" type="url" placeholder="https://….workers.dev" autocomplete="off"></label>
     <label class="chk"><input id="sTrack" type="checkbox">Trackpad mode: drag anywhere to move a cursor, let go to press</label>
     <label class="f"><span>Trackpad speed</span><input id="sSens" type="range" min="0.8" max="3" step="0.1"></label>
     <label class="chk"><input id="sKb" type="checkbox">HUD keyboard: slide to a key, let go to type (instead of the phone keyboard)</label>
@@ -246,7 +247,7 @@ body.kbon #ver{display:none}
 const $=id=>document.getElementById(id);
 let barReady=false;
 const store={get(k,d){try{const v=localStorage.getItem('halo.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('halo.'+k,JSON.stringify(v))}catch{}}};
-const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',false),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),range:store.get('range2',100),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6),kb:store.get('kb',matchMedia('(pointer: coarse)').matches)};
+const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',false),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),relay:store.get('relay',''),range:store.get('range2',100),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6),kb:store.get('kb',matchMedia('(pointer: coarse)').matches)};
 const inClaude=!!(window.claude&&typeof window.claude.use==='function');
 let sample=null,dict=null;
 if(inClaude){claude.use('sample').then(s=>{sample=s;status()}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;wireDict()}).catch(()=>{})}
@@ -258,8 +259,8 @@ function apply(){
   document.documentElement.style.setProperty('--scale',S.scale);document.documentElement.style.setProperty('--glow',S.glow);
   status();
 }
-function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sTrack').checked=S.track;$('sKb').checked=S.kb;$('sSens').value=S.sens;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
-function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,track:$('sTrack').checked,kb:$('sKb').checked,sens:+$('sSens').value,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim()});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
+function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sTrack').checked=S.track;$('sKb').checked=S.kb;$('sSens').value=S.sens;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sRelay').value=S.relay;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
+function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,track:$('sTrack').checked,kb:$('sKb').checked,sens:+$('sSens').value,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim(),relay:$('sRelay').value.trim().replace(/\/+$/,'')});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
 for(const id of ['sEye','sScale','sGlow'])$(id).addEventListener('input',()=>{S.eye=$('sEye').value;S.scale=+$('sScale').value;S.glow=+$('sGlow').value;apply()});
 $('sDone').onclick=closeSheet;
 function goFull(){const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return Promise.resolve();
@@ -617,7 +618,7 @@ async function fetchPlanes(){
   const km=S.range,nm=Math.ceil(km/1.852),la=p.lat.toFixed(4),lo=p.lon.toFixed(4);let list=null;const errs=[];
   const rs=j=>(j.ac||j.aircraft||[]).filter(a=>a.lat!=null).map(a=>({cs:String(a.flight||a.r||a.hex||'').trim(),type:a.t||'',alt:typeof a.alt_baro==='number'?a.alt_baro:0,gs:a.gs||0,trk:a.track??a.true_heading??0,lat:a.lat,lon:a.lon}));
   const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
-  const src=[['adsb.lol',async()=>rs(await get(`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`))],
+  const src=[...(S.relay?[['relay',async()=>{const j=await get(`${S.relay}/?lat=${la}&lon=${lo}&nm=${nm}`);if(j.error)throw new Error((j.errors||[j.error]).join(', '));return rs(j)}]]:[]),['adsb.lol',async()=>rs(await get(`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`))],
     ['adsb.fi',async()=>rs(await get(`https://opendata.adsb.fi/api/v3/lat/${la}/lon/${lo}/dist/${nm}`))],
     ['airplanes.live',async()=>rs(await get(`https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`))],
     ['OpenSky',async()=>{const d=km/111,dl=d/Math.cos(p.lat*rad);const j=await get(`https://opensky-network.org/api/states/all?lamin=${p.lat-d}&lomin=${p.lon-dl}&lamax=${p.lat+d}&lomax=${p.lon+dl}`);
