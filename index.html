@@ -203,7 +203,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.08-0330</div>
+<div id="ver">XClaude v2026.12.08-1425</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -216,7 +216,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-0330 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1425 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -609,11 +609,18 @@ const radar={timer:null,planes:[],src:'',ro:null,demoT:0};
 async function fetchPlanes(){
   if(inClaude){radar.demoT++;const t=radar.demoT;radar.src='demo';radar.planes=[
     {cs:'DEMO12',type:'A320',alt:11800,gs:290,trk:(70+t)%360,d:6.2,b:(40+t*1.5)%360},{cs:'HALO7',type:'B738',alt:24000,gs:410,trk:250,d:11.5,b:(200-t)%360},{cs:'GA44',type:'C172',alt:2300,gs:95,trk:120,d:3.1,b:(300+t*3)%360}];return}
-  const p=await getPos(),km=S.range,nm=Math.ceil(km/1.852);let list=[];
-  try{const j=await (await fetch(`https://api.adsb.lol/v2/point/${p.lat.toFixed(4)}/${p.lon.toFixed(4)}/${nm}`)).json();radar.src='adsb.lol';
-    list=(j.ac||[]).filter(a=>a.lat!=null).map(a=>({cs:String(a.flight||a.r||a.hex||'').trim(),type:a.t||'',alt:typeof a.alt_baro==='number'?a.alt_baro:0,gs:a.gs||0,trk:a.track??a.true_heading??0,lat:a.lat,lon:a.lon}))}
-  catch{const d=km/111,dl=d/Math.cos(p.lat*rad);const j=await (await fetch(`https://opensky-network.org/api/states/all?lamin=${p.lat-d}&lomin=${p.lon-dl}&lamax=${p.lat+d}&lomax=${p.lon+dl}`)).json();radar.src='OpenSky';
-    list=(j.states||[]).filter(s=>s[6]!=null&&!s[8]).map(s=>({cs:String(s[1]||s[0]).trim(),type:'',alt:Math.round((s[7]||0)*3.281),gs:Math.round((s[9]||0)*1.944),trk:s[10]||0,lat:s[6],lon:s[5]}))}
+  let p;try{p=await getPos()}catch(e){throw new Error('needs location access')}
+  const km=S.range,nm=Math.ceil(km/1.852),la=p.lat.toFixed(4),lo=p.lon.toFixed(4);let list=null;const errs=[];
+  const rs=j=>(j.ac||j.aircraft||[]).filter(a=>a.lat!=null).map(a=>({cs:String(a.flight||a.r||a.hex||'').trim(),type:a.t||'',alt:typeof a.alt_baro==='number'?a.alt_baro:0,gs:a.gs||0,trk:a.track??a.true_heading??0,lat:a.lat,lon:a.lon}));
+  const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+  const src=[['adsb.lol',async()=>rs(await get(`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`))],
+    ['adsb.fi',async()=>rs(await get(`https://opendata.adsb.fi/api/v3/lat/${la}/lon/${lo}/dist/${nm}`))],
+    ['airplanes.live',async()=>rs(await get(`https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`))],
+    ['OpenSky',async()=>{const d=km/111,dl=d/Math.cos(p.lat*rad);const j=await get(`https://opensky-network.org/api/states/all?lamin=${p.lat-d}&lomin=${p.lon-dl}&lamax=${p.lat+d}&lomax=${p.lon+dl}`);
+      return (j.states||[]).filter(s=>s[6]!=null&&!s[8]).map(s=>({cs:String(s[1]||s[0]).trim(),type:'',alt:Math.round((s[7]||0)*3.281),gs:Math.round((s[9]||0)*1.944),trk:s[10]||0,lat:s[6],lon:s[5]}))}]];
+  const order=radar.good?[...src].sort((x,y)=>(y[0]===radar.good)-(x[0]===radar.good)):src;
+  for(const [name,fn] of order){try{list=await fn();radar.src=name;radar.good=name;break}catch(e){errs.push(name+': '+(e.name==='TimeoutError'?'timeout':e.message||'blocked'))}}
+  if(!list){radar.good=null;console.warn('flight sources failed',errs);throw new Error('all flight services failed')}
   radar.planes=list.map(a=>({...a,d:hav(p,{lat:a.lat,lon:a.lon})/1000,b:bearing(p,{lat:a.lat,lon:a.lon})})).filter(a=>a.d<=km).sort((a,b)=>a.d-b.d).slice(0,40);
 }
 function drawRadar(){
@@ -634,7 +641,7 @@ function drawRadar(){
     g.fillStyle='#e3f5ff';g.font=`${F*.85}px Inter,sans-serif`;g.fillText(`${a.alt?a.alt.toLocaleString()+' ft':'ground'}${a.type?' · '+a.type:''}`,lx,y+F*1.05);
     g.fillStyle='#7fa8c2';g.fillText(`${a.d.toFixed(1)} km ${dir} · ${Math.round(a.gs)} kt`,lx,y+F*2);y+=F*3.3}
 }
-async function radarTick(){try{await fetchPlanes();appSub(`${radar.planes.length} aircraft · ${radar.src}`)}catch(e){appSub('flight data unavailable')}drawRadar()}
+async function radarTick(){try{await fetchPlanes();appSub(`${radar.planes.length} aircraft · ${radar.src}`)}catch(e){appSub(e.message==='needs location access'?'needs location access':'flight data unavailable, retrying')}drawRadar()}
 
 /* Song lyrics: record a few seconds, recognise with AudD, fetch synced lyrics from LRCLIB */
 const ly={lines:[],t0:0,timer:null,rec:null,plain:false};
