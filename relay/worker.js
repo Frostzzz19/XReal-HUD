@@ -1,26 +1,49 @@
-// XClaude flight relay: a tiny Cloudflare Worker that fetches live aircraft near a point
-// and returns them with a CORS header so the HUD web app can read them.
+// XClaude flight relay (Cloudflare Worker). Returns live aircraft near a point, with a CORS header.
+// Uses your free OpenSky account first (secrets OPENSKY_ID and OPENSKY_SECRET), then adsb.lol.
 // Usage: https://<your-worker>.workers.dev/?lat=51.47&lon=-0.45&nm=54
+let tok = null, tokExp = 0;
+async function openskyToken(env) {
+  if (tok && Date.now() < tokExp) return tok;
+  const r = await fetch('https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token', {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: env.OPENSKY_ID, client_secret: env.OPENSKY_SECRET }),
+  });
+  if (!r.ok) throw new Error('login HTTP ' + r.status);
+  const j = await r.json(); tok = j.access_token; tokExp = Date.now() + ((j.expires_in || 1800) - 60) * 1000; return tok;
+}
 export default {
-  async fetch(req) {
+  async fetch(req, env, ctx) {
     const cors = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
     const u = new URL(req.url);
     const lat = parseFloat(u.searchParams.get('lat')), lon = parseFloat(u.searchParams.get('lon'));
     const nm = Math.min(250, Math.max(1, parseInt(u.searchParams.get('nm') || '54', 10)));
     if (!isFinite(lat) || !isFinite(lon)) return new Response('{"error":"lat and lon required"}', { status: 400, headers: cors });
-    const la = lat.toFixed(4), lo = lon.toFixed(4);
-    const sources = [
-      ['adsb.lol', `https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`],
-      ['adsb.fi', `https://opendata.adsb.fi/api/v3/lat/${la}/lon/${lo}/dist/${nm}`],
-      ['airplanes.live', `https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`],
-    ];
+    // share one answer per ~1 km square for 10 s, to save credits
+    const key = new Request(`https://cache.xclaude/${lat.toFixed(2)}/${lon.toFixed(2)}/${nm}`);
+    const hit = await caches.default.match(key); if (hit) return hit;
     const errors = [];
-    for (const [name, url] of sources) {
+    const sources = [];
+    if (env.OPENSKY_ID && env.OPENSKY_SECRET) sources.push(['OpenSky', async () => {
+      const d = nm * 1.852 / 111, dl = d / Math.cos(lat * Math.PI / 180);
+      const r = await fetch(`https://opensky-network.org/api/states/all?lamin=${(lat - d).toFixed(3)}&lomin=${(lon - dl).toFixed(3)}&lamax=${(lat + d).toFixed(3)}&lomax=${(lon + dl).toFixed(3)}`,
+        { headers: { authorization: 'Bearer ' + await openskyToken(env) } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      return (j.states || []).filter(s => s[6] != null && !s[8]).map(s => ({ flight: String(s[1] || s[0]).trim(), lat: s[6], lon: s[5],
+        alt_baro: Math.round((s[13] ?? s[7] ?? 0) * 3.281), gs: Math.round((s[9] || 0) * 1.944), track: s[10] || 0 }));
+    }]);
+    else errors.push('OpenSky: add OPENSKY_ID and OPENSKY_SECRET');
+    sources.push(['adsb.lol', async () => {
+      const r = await fetch(`https://api.adsb.lol/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${nm}`, { headers: { 'user-agent': 'XClaude-HUD-relay/1.1' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(); return j.ac || [];
+    }]);
+    for (const [name, fn] of sources) {
       try {
-        const r = await fetch(url, { headers: { 'user-agent': 'XClaude-HUD-relay/1.0' }, cf: { cacheTtl: 5 } });
-        if (!r.ok) { errors.push(`${name}: HTTP ${r.status}`); continue; }
-        const j = await r.json();
-        return new Response(JSON.stringify({ src: name, ac: j.ac || j.aircraft || [] }), { headers: cors });
+        const ac = await fn();
+        const res = new Response(JSON.stringify({ src: name, ac }), { headers: { ...cors, 'cache-control': 'max-age=10' } });
+        ctx.waitUntil(caches.default.put(key, res.clone()));
+        return res;
       } catch (e) { errors.push(`${name}: ${e.message}`); }
     }
     return new Response(JSON.stringify({ error: 'all sources failed', errors }), { status: 502, headers: cors });

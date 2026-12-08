@@ -203,7 +203,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.08-1505</div>
+<div id="ver">XClaude v2026.12.08-1510</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -216,7 +216,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1505 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1510 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -617,7 +617,7 @@ async function fetchPlanes(){
   let p;try{p=await radarPos()}catch(e){throw new Error('needs location access')}
   const km=S.range,nm=Math.ceil(km/1.852),la=p.lat.toFixed(4),lo=p.lon.toFixed(4);let list=null;const errs=[];
   const rs=j=>(j.ac||j.aircraft||[]).filter(a=>a.lat!=null).map(a=>({cs:String(a.flight||a.r||a.hex||'').trim(),type:a.t||'',alt:typeof a.alt_baro==='number'?a.alt_baro:0,gs:a.gs||0,trk:a.track??a.true_heading??0,lat:a.lat,lon:a.lon}));
-  const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+  const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined});if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();if(j.errors)m+=' ('+j.errors.join(', ')+')'}catch{}throw new Error(m)}return r.json()};
   const src=[...(S.relay?[['relay',async()=>{const j=await get(`${S.relay}/?lat=${la}&lon=${lo}&nm=${nm}`);if(j.error)throw new Error((j.errors||[j.error]).join(', '));return rs(j)}]]:[]),['adsb.lol',async()=>rs(await get(`https://api.adsb.lol/v2/point/${la}/${lo}/${nm}`))],
     ['adsb.fi',async()=>rs(await get(`https://opendata.adsb.fi/api/v3/lat/${la}/lon/${lo}/dist/${nm}`))],
     ['airplanes.live',async()=>rs(await get(`https://api.airplanes.live/v2/point/${la}/${lo}/${nm}`))],
