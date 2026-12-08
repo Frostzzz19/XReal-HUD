@@ -61,7 +61,7 @@ body.listening #orb .c{animation:pulse 1s ease-in-out infinite}@keyframes pulse{
 #clock{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(24*var(--k))}
 body.lside #clock{flex-direction:row-reverse}
 #ct{text-align:right}body.lside #ct{text-align:left}
-#spd{display:none;text-align:left}body.spdon #spd{display:block}body.lside #spd{text-align:right}
+#spd{display:none;text-align:left}body.spdon.navctx #spd{display:block}body.lside #spd{text-align:right}
 #sv{font-size:calc(84*var(--k));line-height:1;color:var(--ink)}#sv small{font-size:.32em;color:var(--dim);margin-left:.25em}
 #hd{font-size:calc(28*var(--k));color:var(--dim);margin-top:calc(6*var(--k))}#hd b{color:var(--sig);font-weight:600}
 #wx{color:var(--ink)}
@@ -203,7 +203,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.08-1430</div>
+<div id="ver">XClaude v2026.12.08-1435</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -216,7 +216,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1430 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-1435 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -840,7 +840,7 @@ const MENU={
 const APPNAME={aid:'Field guide',notes:'Notes',compass:'Compass',flights:'Flight radar',lyrics:'Song lyrics',tele:'Teleprompter',trans:'Live translate'};
 let menu='main',menuT;
 function openMenu(m){menu=m;renderBar();clearTimeout(menuT);if(m!=='main'&&!m.startsWith('app-'))menuT=setTimeout(()=>openMenu('main'),12000)}
-function renderBar(){const cx=!!(S.cmp&&(menu==='nav'||curApp==='compass'||nav.on)),was=document.body.classList.contains('cmpctx');document.body.classList.toggle('cmpctx',cx);if(cx&&!was&&typeof drawTape==='function')setTimeout(drawTape,0);const bar=$('bar');bar.textContent='';
+function renderBar(){const nx=menu==='nav'||curApp==='compass'||nav.on;document.body.classList.toggle('navctx',nx);const cx=!!(S.cmp&&nx),was=document.body.classList.contains('cmpctx');document.body.classList.toggle('cmpctx',cx);if(cx&&!was&&typeof drawTape==='function')setTimeout(drawTape,0);const bar=$('bar');bar.textContent='';
   const items=menu==='main'?MENU.main:[...MENU[menu],['Back','back',()=>{if(menu==='app-compass')closeApp();else openMenu('main')}]];
   for(const [lab,ic,fn,isOn,stay] of items){const b=document.createElement('button');const on=isOn&&isOn();
     b.className=(menu==='main'?'':ic==='back'?'back':'sub')+(on?' on':'');
@@ -890,7 +890,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>nav.on&&mini());
 if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 apply();
-if(S.spd)speedOn(true);if(S.cmp)compassOn(true,true);
+if(S.spd){S.spd=false;store.set('spd',false)}if(S.cmp)compassOn(true,true);
 setTimeout(maybeBrief,1500);
 }
 </script>
