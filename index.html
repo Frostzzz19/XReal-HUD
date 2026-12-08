@@ -203,7 +203,7 @@ body.kbon #ver{display:none}
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.07-2235</div>
+<div id="ver">XClaude v2026.12.08-0330</div>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -216,7 +216,7 @@ body.kbon #ver{display:none}
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Type</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.07-2235 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.08-0330 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -830,7 +830,7 @@ const APPNAME={aid:'Field guide',notes:'Notes',compass:'Compass',flights:'Flight
 let menu='main',menuT;
 function openMenu(m){menu=m;renderBar();clearTimeout(menuT);if(m!=='main'&&!m.startsWith('app-'))menuT=setTimeout(()=>openMenu('main'),12000)}
 function renderBar(){const cx=!!(S.cmp&&(menu==='nav'||curApp==='compass'||nav.on)),was=document.body.classList.contains('cmpctx');document.body.classList.toggle('cmpctx',cx);if(cx&&!was&&typeof drawTape==='function')setTimeout(drawTape,0);const bar=$('bar');bar.textContent='';
-  const items=menu==='main'?MENU.main:[...MENU[menu],['Back','back',()=>openMenu(menu.startsWith('app-')?'main':'main')]];
+  const items=menu==='main'?MENU.main:[...MENU[menu],['Back','back',()=>{if(menu==='app-compass')closeApp();else openMenu('main')}]];
   for(const [lab,ic,fn,isOn,stay] of items){const b=document.createElement('button');const on=isOn&&isOn();
     b.className=(menu==='main'?'':ic==='back'?'back':'sub')+(on?' on':'');
     b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span></span>`;b.querySelector('span').textContent=typeof lab==='function'?lab():lab;
