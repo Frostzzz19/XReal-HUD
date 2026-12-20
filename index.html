@@ -217,10 +217,13 @@ body.lside #mic{right:env(safe-area-inset-right);left:calc((72 + 760 + 30)*var(-
 #gauge{position:relative;flex:none;width:calc(190*var(--k));height:calc(190*var(--k));margin:calc(-6*var(--k)) 0 0 calc(-6*var(--k))}
 body.spdon.navctx #gauge{display:none}
 #gauge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#gauge svg *{fill:none;stroke:var(--sig)}
-#gauge .g1{opacity:.45}#gauge .g2{opacity:.25}#gauge .g3{animation:spin 24s linear infinite;transform-origin:50px 50px;opacity:.8}
-#gauge .g4{animation:spin 11s linear infinite reverse;transform-origin:50px 50px;opacity:.5}
-#gauge .gs{transform:rotate(-90deg);transform-origin:50px 50px;transition:stroke-dashoffset .4s linear;filter:drop-shadow(0 0 calc(4*var(--k)) var(--sig))}
-#gauge b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 calc(40*var(--k))/1 'Chakra Petch',sans-serif;color:var(--ink)}
+#gauge .g1{opacity:.45}#gauge .g2{opacity:.25}#gauge .g3{transform-origin:50px 50px;opacity:.55}#gauge .g4{transform-origin:50px 50px;opacity:.35}#gauge .gs{transform-origin:50px 50px;opacity:.25;transition:opacity .4s}
+/* status ring: still when idle; turns and pulses gently only while listening or thinking */
+body.listening #gauge .g3,body.thinking #gauge .g3{animation:spin 6s linear infinite;opacity:.9}
+body.listening #gauge .g4,body.thinking #gauge .g4{animation:spin 3.5s linear infinite reverse;opacity:.7}
+body.listening #gauge .gs,body.thinking #gauge .gs{opacity:1;animation:gpulse 1.6s ease-in-out infinite;filter:drop-shadow(0 0 calc(6*var(--k)) var(--sig))}
+@keyframes gpulse{50%{opacity:.35;transform:scale(.96)}}
+#gauge b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 calc(17*var(--k))/1 'Chakra Petch',sans-serif;letter-spacing:.24em;color:var(--sig);padding-left:.24em}#gauge b i{display:block;width:calc(9*var(--k));height:calc(9*var(--k));background:var(--sig);transform:rotate(45deg);margin-bottom:calc(10*var(--k));opacity:.8}
 #gauge b small{font:500 calc(13*var(--k))/1 Inter,sans-serif;letter-spacing:.3em;color:var(--dim);margin-top:calc(6*var(--k))}
 .tag{position:absolute;top:calc(-11*var(--k));right:calc(34*var(--k));font:500 calc(14*var(--k))/1 'Chakra Petch',sans-serif;letter-spacing:.28em;color:var(--sig);opacity:.65;background:#000;padding:0 calc(8*var(--k))}
 .tag::before{content:"";display:inline-block;width:calc(6*var(--k));height:calc(6*var(--k));background:var(--sig);transform:rotate(45deg);margin-right:calc(8*var(--k));vertical-align:middle}
@@ -243,7 +246,7 @@ body.boot #bar button:nth-child(1){animation-delay:.6s}body.boot #bar button:nth
 </head>
 <body>
 <div id="stage"><div id="hud"><div id="col">
-  <div id="clock" class="box"><div id="gauge" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="g1" cx="50" cy="50" r="48" stroke-width="3.2" stroke-dasharray=".6 4.43"/><circle class="g2" cx="50" cy="50" r="42" stroke-width=".6"/><circle class="g3" cx="50" cy="50" r="45" stroke-width="1.2" stroke-dasharray="44 18 8 18 90 105"/><circle class="g4" cx="50" cy="50" r="33" stroke-width="1" stroke-dasharray="12 40 26 40"/><circle class="gs" id="gsec" cx="50" cy="50" r="38" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></svg><b><span id="gsv">00</span><small>SEC</small></b></div><div id="spd"><div id="sv" class="num">0<small>mph</small></div><div id="hd"><b>N</b> 0°</div></div>
+  <div id="clock" class="box"><div id="gauge" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="g1" cx="50" cy="50" r="48" stroke-width="3.2" stroke-dasharray=".6 4.43"/><circle class="g2" cx="50" cy="50" r="42" stroke-width=".6"/><circle class="g3" cx="50" cy="50" r="45" stroke-width="1.2" stroke-dasharray="44 18 8 18 90 105"/><circle class="g4" cx="50" cy="50" r="33" stroke-width="1" stroke-dasharray="12 40 26 40"/><circle class="gs" cx="50" cy="50" r="38" stroke-width="1.6"/></svg><b><i></i><span id="gsv">STANDBY</span></b></div><div id="spd"><div id="sv" class="num">0<small>mph</small></div><div id="hd"><b>N</b> 0°</div></div>
     <div id="ct"><svg id="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" stroke-width=".6" stroke-dasharray="1 3"/><circle cx="50" cy="50" r="40" stroke-width="1.2" stroke-dasharray="40 12 8 12 60 20"/><circle cx="50" cy="50" r="34" stroke-width=".5"/></svg><div id="time" class="num">--:--</div><div id="date"><span id="dd">&nbsp;</span><span id="wx"></span></div>
     <div id="dots"><b><i id="dAI"></i>Claude</b><b><i id="dGPS"></i>GPS</b><b><i id="dMic"></i>Mic</b></div></div></div>
   <div id="cmp" class="box"><div id="tape"></div><i id="caret"></i><div id="cdeg" class="num"></div></div>
@@ -257,7 +260,7 @@ body.boot #bar button:nth-child(1){animation-delay:.6s}body.boot #bar button:nth
 <div id="tele" aria-hidden="true"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.20-1200</div>
+<div id="ver">XClaude v2026.12.20-1205</div>
 <div id="mic" role="status" aria-live="polite"><div id="micR"><i class="ln"></i><div class="mw"><i style="--h:0.3;animation-delay:-0.26s"></i><i style="--h:0.45;animation-delay:-0.11s"></i><i style="--h:0.85;animation-delay:-0.44s"></i><i style="--h:0.5;animation-delay:-0.17s"></i><i style="--h:0.7;animation-delay:-0.07s"></i><i style="--h:0.95;animation-delay:-0.44s"></i><i style="--h:0.6;animation-delay:-1.01s"></i><i style="--h:0.8;animation-delay:-0.88s"></i><i style="--h:0.55;animation-delay:-0.84s"></i><i style="--h:0.4;animation-delay:-0.24s"></i><i style="--h:0.25;animation-delay:-0.59s"></i></div><svg viewBox="0 0 100 100" aria-hidden="true">
 <circle class="m4" cx="50" cy="50" r="54" stroke-width="5" stroke-dasharray=".7 3.54"/><circle class="m1" cx="50" cy="50" r="46" stroke-width="1"/><circle class="m3" cx="50" cy="50" r="39" stroke-width="1.4" stroke-dasharray="20 41 10 52"/><circle class="m2" cx="50" cy="50" r="46" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="36 253"/>
 <g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="31" width="12" height="23" rx="6"/><path d="M37 48a13 13 0 0 0 26 0M50 61v7M44 68h12"/><path class="slash" d="M32 30l36 42"/></g></svg><div class="mw"><i style="--h:0.25;animation-delay:-0.30s"></i><i style="--h:0.4;animation-delay:-0.19s"></i><i style="--h:0.55;animation-delay:-0.12s"></i><i style="--h:0.8;animation-delay:-0.24s"></i><i style="--h:0.6;animation-delay:-1.02s"></i><i style="--h:0.95;animation-delay:-0.91s"></i><i style="--h:0.7;animation-delay:-0.89s"></i><i style="--h:0.5;animation-delay:-0.88s"></i><i style="--h:0.85;animation-delay:-0.21s"></i><i style="--h:0.45;animation-delay:-0.34s"></i><i style="--h:0.3;animation-delay:-0.69s"></i></div></div>
@@ -274,7 +277,7 @@ body.boot #bar button:nth-child(1){animation-delay:.6s}body.boot #bar button:nth
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Speak</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-1200 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-1205 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -340,11 +343,11 @@ function tick(){const d=new Date();$('time').textContent=d.toLocaleTimeString([]
 tick();setInterval(tick,5000);
 [['clock','SYS 01'],['ai','COMMS 02'],['app','APP 03'],['nav','NAV 04']].forEach(([id,t])=>{const b=$(id);if(!b)return;const g=document.createElement('span');g.className='tag';g.textContent=t;const l=document.createElement('i');l.className='ln';b.append(l,g)});
 const t0boot=Date.now();
-function hudSec(){const d=new Date(),s=d.getSeconds();$('gsv').textContent=String(s).padStart(2,'0');$('gsec').style.strokeDashoffset=(238.8*(1-s/60)).toFixed(1);
+function hudSec(){const B=document.body.classList,st=B.contains('listening')?'LISTENING':B.contains('thinking')?'THINKING':'STANDBY';if($('gsv').textContent!==st)$('gsv').textContent=st;
   let p=null;try{p=sp.last||nav.pos||null}catch{}const up=Math.floor((Date.now()-t0boot)/1000);
   const ll=p?`${Math.abs(p.lat).toFixed(3)}${p.lat>=0?'N':'S'}<br>${Math.abs(p.lon).toFixed(3)}${p.lon>=0?'E':'W'}`:'NO FIX<br>—';
   $('tele').innerHTML=`<i>XC·HUD</i><br>${ll}<br>UP ${String(Math.floor(up/3600)).padStart(2,'0')}:${String(Math.floor(up/60)%60).padStart(2,'0')}:${String(up%60).padStart(2,'0')}<br>LINK <i>${navigator.onLine?'OK':'OFF'}</i>`}
-hudSec();setInterval(hudSec,1000);
+hudSec();setInterval(hudSec,1000);new MutationObserver(hudSec).observe(document.body,{attributes:true,attributeFilter:['class']});
 document.body.classList.add('boot');setTimeout(()=>document.body.classList.remove('boot'),2200);
 
 /* ---------- Claude ---------- */
