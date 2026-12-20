@@ -299,7 +299,7 @@ body.spInU #col::before,body.spInU #col::after{animation:spIn .45s cubic-bezier(
 <div id="tele" aria-hidden="true"></div><button id="dayBtn" type="button" aria-label="Daylight mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>DAY</span></button><div id="tele2" aria-hidden="true"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.20-0625</div>
+<div id="ver">XClaude v2026.12.20-0630</div>
 <div id="mic" role="status" aria-live="polite"><div id="micR"><i class="ln"></i><div class="mw"><i style="--h:0.3;animation-delay:-0.26s"></i><i style="--h:0.45;animation-delay:-0.11s"></i><i style="--h:0.85;animation-delay:-0.44s"></i><i style="--h:0.5;animation-delay:-0.17s"></i><i style="--h:0.7;animation-delay:-0.07s"></i><i style="--h:0.95;animation-delay:-0.44s"></i><i style="--h:0.6;animation-delay:-1.01s"></i><i style="--h:0.8;animation-delay:-0.88s"></i><i style="--h:0.55;animation-delay:-0.84s"></i><i style="--h:0.4;animation-delay:-0.24s"></i><i style="--h:0.25;animation-delay:-0.59s"></i></div><svg viewBox="0 0 100 100" aria-hidden="true">
 <circle class="m4" cx="50" cy="50" r="54" stroke-width="5" stroke-dasharray=".7 3.54"/><circle class="m1" cx="50" cy="50" r="46" stroke-width="1"/><circle class="m3" cx="50" cy="50" r="39" stroke-width="1.4" stroke-dasharray="20 41 10 52"/><circle class="m2" cx="50" cy="50" r="46" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="36 253"/>
 <g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="31" width="12" height="23" rx="6"/><path d="M37 48a13 13 0 0 0 26 0M50 61v7M44 68h12"/><path class="slash" d="M32 30l36 42"/></g></svg><div class="mw"><i style="--h:0.25;animation-delay:-0.30s"></i><i style="--h:0.4;animation-delay:-0.19s"></i><i style="--h:0.55;animation-delay:-0.12s"></i><i style="--h:0.8;animation-delay:-0.24s"></i><i style="--h:0.6;animation-delay:-1.02s"></i><i style="--h:0.95;animation-delay:-0.91s"></i><i style="--h:0.7;animation-delay:-0.89s"></i><i style="--h:0.5;animation-delay:-0.88s"></i><i style="--h:0.85;animation-delay:-0.21s"></i><i style="--h:0.45;animation-delay:-0.34s"></i><i style="--h:0.3;animation-delay:-0.69s"></i></div></div>
@@ -318,7 +318,7 @@ body.spInU #col::before,body.spInU #col::after{animation:spIn .45s cubic-bezier(
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Speak</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-0625 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-0630 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -431,7 +431,7 @@ function drawModel(now){requestAnimationFrame(drawModel);if(document.hidden)retu
   const g=c.getContext('2d');g.clearRect(0,0,W,H);const ca=Math.cos(gmAng),sa=Math.sin(gmAng),tp=.32,ct=Math.cos(tp),st=Math.sin(tp),sc=W*.33,D=4.2;
   const pr=([x,y,z])=>{z+=.7;const X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*ct-Z*st,Z2=y*st+Z*ct,f=D/(D-Z2);return[W/2+X*sc*f,H*.5-Y*sc*f,Z2]};
   g.strokeStyle=PAL.sig;g.lineWidth=Math.max(1,W/260);g.lineCap='round';
-  for(const[a,b]of GM){const p=pr(a),q=pr(b),d=(p[2]+q[2])/2;g.globalAlpha=Math.max(.12,Math.min(1,.55+d*.45))*(busy?1:.8);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
+  for(const[a,b]of GM){const p=pr(a),q=pr(b);g.globalAlpha=busy?1:.85;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
   /* faint floor ellipse */
   g.globalAlpha=.25;g.beginPath();g.ellipse(W/2,H*.93,W*.34,H*.05,0,0,Math.PI*2);g.stroke();g.globalAlpha=1}
 requestAnimationFrame(drawModel);
@@ -622,9 +622,10 @@ async function recTalk(mode,pre){
   const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();try{await ac.resume()}catch{}
   const src=ac.createMediaStreamSource(stream),sp=ac.createScriptProcessor(4096,1,1),bufs=[],t0=performance.now();
   let floor=0,nF=0,spoke=false,lastLoud=0,ended=false,lvl=0;
-  const R={stop:()=>end(true)};voice.rt=R;
-  function end(byUser){if(ended)return;ended=true;voice.rt=null;try{sp.disconnect();src.disconnect()}catch{}stream.getTracks().forEach(t=>t.stop());ac.close().catch(()=>{});
+  const R={stop:()=>end(true),cancel:()=>{spoke=false;end(true,true)}};voice.rt=R;
+  function end(byUser,cancel){if(ended)return;ended=true;voice.rt=null;try{sp.disconnect();src.disconnect()}catch{}stream.getTracks().forEach(t=>t.stop());ac.close().catch(()=>{});
     $('mic').style.removeProperty('--lv');$('mic').classList.remove('live');
+    if(cancel){micState(false);micHud(false);return}
     if(!spoke&&!byUser){micState(false);micErr("Didn't catch that");return}
     send()}
   sp.onaudioprocess=e=>{if(ended)return;const d=e.inputBuffer.getChannelData(0);bufs.push(new Float32Array(d));let q=0;for(let i=0;i<d.length;i++)q+=d[i]*d[i];const rms=Math.sqrt(q/d.length),t=performance.now()-t0;
@@ -639,7 +640,7 @@ async function recTalk(mode,pre){
     try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
       const r=await fetch(relayBase()+'/stt?lang='+(navigator.language||'en').slice(0,2).toLowerCase(),{method:'POST',headers:{'content-type':'audio/wav'},body:wav,signal:c.signal});clearTimeout(tm);
       const j=await r.json().catch(()=>({}));
-      if(r.status===501){voice.noStt=true;$('mic').classList.remove('busy');micState(false);micErr('Relay has no speech yet: using iPhone voice');return}
+      if(r.status===501||r.status===404||(r.status===400&&/lat and lon/.test(j.error||''))){voice.noStt=true;voice.stt=false;$('mic').classList.remove('busy');micState(false);micErr('Relay has no speech yet: tap Talk again to use the built-in voice');return}
       if(!r.ok)throw new Error(j.error||('HTTP '+r.status));text=(j.text||'').trim()}
     catch(e){$('mic').classList.remove('busy');micState(false);micErr('Voice failed: '+(e.name==='AbortError'?'timed out':e.message));return}
     $('mic').classList.remove('busy');micState(false);
@@ -667,6 +668,16 @@ function greet(){const v=VOICES[S.voice]||VOICES.jarvis,L=GREET[S.voice]||GREET.
     if(!canTTS()){dev();return}
     const c=ttsCtx();if(c.state!=='running')c.resume().catch(()=>{});
     ttsBuf(line,v).then(b=>{if(ok)return;const s=c.createBufferSource();s.buffer=b;s.connect(tts.in);s.onended=done;G.src=s;s.start()}).catch(()=>{if(!ok)dev()});greetWarm()})}
+/* ask the relay once whether it can do speech (GET /stt answers {"ok":true}); an old flight-only relay can't, so the built-in recogniser is used */
+async function sttProbe(){if(inClaude||!relayBase())return;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);const r=await fetch(relayBase()+'/stt',{signal:c.signal});clearTimeout(t);
+  const j=await r.json().catch(()=>({}));voice.stt=!!(r.ok&&j.ok)}catch{voice.stt=undefined}}
+setTimeout(sttProbe,300);
+/* stop whatever is listening without sending it (used when backing out of an app) */
+function micOff(){sayStop();greeting&&greeting.skip();if(voice.rt){voice.rt.cancel();}try{rec&&rec.abort()}catch{}rec=null;
+  if(V.sess){const s=V.sess;V.sess=null;try{s.r&&s.r.abort()}catch{}srFresh();}
+  if(dict&&dictMode!=='trans'&&listening)dict.stop().catch(()=>{});
+  if(tr.on)trStop();if(ly.rec&&ly.rec.state==='recording'){ly.cancel=true;try{ly.rec.stop()}catch{}}
+  if(listening)micState(false);micHud(false)}
 function talk(mode,pre){
   if(greeting){greeting.skip();return}
   if(typeof mode!=='string')mode='ask';
@@ -678,7 +689,7 @@ function talkNow(mode,pre){
   sayStop();
   voice.mode=mode;voice.pre=pre;
   if(dict){dict.start().catch(e=>{micErr(e&&e.code==='not_granted'?'Microphone not allowed':'No microphone here')});return}
-  if(relayBase()&&!voice.noStt&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!inClaude){recTalk(mode,pre);return}
+  if(relayBase()&&voice.stt!==false&&!voice.noStt&&(voice.stt===true||!SR)&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!inClaude){recTalk(mode,pre);return}
   if(!SR){micErr('No voice input in this browser');setTimeout(()=>{micHud(false);typeFallback(mode,pre)},1500);return}
   const long=mode==='tele'||mode==='note';let fin='',heard=false,quiet,cap,dog,done=false;
   const S2={r:null};
@@ -954,7 +965,7 @@ function appView(name,sub){$('appN').textContent=name;$('appS').textContent=sub|
 function appSub(t){$('appS').textContent=t||''}
 function msg(t){const v=$('appV');v.textContent='';const d=document.createElement('div');d.className='msg';d.textContent=t;v.append(d)}
 function openApp(id){if(curApp&&curApp!==id)closeApp(true);if(curApp!==id){curApp=id;document.body.classList.add('appon');$('appV').textContent='';APPS[id].start()}openMenu('app-'+id)}
-function closeApp(quiet){if(!curApp)return;try{APPS[curApp].stop()}catch{}curApp=null;document.body.classList.remove('appon');$('appV').textContent='';if(!quiet)openMenu('main')}
+function closeApp(quiet){if(!curApp)return;try{micOff()}catch{}try{APPS[curApp].stop()}catch{}curApp=null;document.body.classList.remove('appon');$('appV').textContent='';if(!quiet)openMenu('main')}
 
 /* Flight radar: aircraft around you, heading-up when a compass or GPS course is known */
 const radar={timer:null,planes:[],src:'',ro:null,demoT:0};
@@ -1027,7 +1038,7 @@ async function lyricsListen(){
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{return msg('Microphone blocked.')}
   const chunks=[],mr=new MediaRecorder(stream),t0=Date.now();ly.rec=mr;msg('Listening to the music…');appSub('listening');
   mr.ondataavailable=e=>chunks.push(e.data);
-  mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(curApp!=='lyrics')return;msg('Recognising…');
+  mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(curApp!=='lyrics'||ly.cancel){ly.cancel=false;if(curApp==='lyrics')msg('Stopped listening.');return}msg('Recognising…');
     const fd=new FormData();fd.append('api_token',S.audd);fd.append('file',new Blob(chunks,{type:mr.mimeType||'audio/mp4'}),'clip');
     try{const j=await (await fetch('https://api.audd.io/',{method:'POST',body:fd})).json();const r=j.result;
       if(!r)return msg(j.error?('AudD: '+(j.error.error_message||'error')):'Couldn’t recognise this song. Try again closer to the speaker.');
@@ -1199,7 +1210,7 @@ const APPNAME={aid:'Field guide',notes:'Notes',compass:'Compass',flights:'Flight
 let menu='main',menuT;
 function openMenu(m){menu=m;renderBar();clearTimeout(menuT);if(m!=='main'&&!m.startsWith('app-'))menuT=setTimeout(()=>openMenu('main'),12000)}
 function renderBar(){const nx=menu==='nav'||curApp==='compass'||nav.on;document.body.classList.toggle('navctx',nx);const cx=!!(S.cmp&&nx),was=document.body.classList.contains('cmpctx');document.body.classList.toggle('cmpctx',cx);if(cx&&!was&&typeof drawTape==='function')setTimeout(drawTape,0);const bar=$('bar');bar.textContent='';
-  const items=menu==='main'?MENU.main:[...MENU[menu],['Back','back',()=>{if(menu==='app-compass')closeApp();else openMenu('main')}]];
+  const items=menu==='main'?MENU.main:[...MENU[menu],['Back','back',()=>{micOff();if(menu==='app-compass')closeApp();else openMenu('main')}]];
   let bi=0;for(const [lab,ic,fn,isOn,stay] of items){const b=document.createElement('button');const on=isOn&&isOn();b.dataset.n=String(++bi).padStart(2,'0');
     b.className=(menu==='main'?'':ic==='back'?'back':'sub')+(on?' on':'');
     b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span></span>`;b.querySelector('span').textContent=typeof lab==='function'?lab():lab;
@@ -1217,7 +1228,6 @@ $('pad').addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy,
 });
 /* a plain tap never opens the microphone: it only pauses or resumes the open app (teleprompter, translation, timed lyrics) */
 function quickTap(){const A=curApp&&APPS[curApp];if(A&&A.tap)A.tap()}
-function micOff(){sayStop();if(voice.rt)voice.rt.stop();try{rec&&rec.abort()}catch{}rec=null;if(V.sess)V.sess.stop();if(dict&&listening)dict.stop().catch(()=>{});micState(false);if(tr.on)trStop()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')micOff()});
 
 /* trackpad: drag anywhere moves the cursor (relative, with acceleration); lifting after a drag presses what is under it.
