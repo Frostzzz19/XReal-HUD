@@ -258,10 +258,15 @@ body.day .card{border-left-color:var(--acc);background:rgba(255,59,59,.07)}body.
 #dayBtn svg{width:calc(20*var(--k));height:calc(20*var(--k));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 body.day #dayBtn{border-color:var(--acc);color:var(--acc)}#dayBtn.hover{border-color:var(--sig);color:var(--sig);box-shadow:0 0 calc(12*var(--k)) var(--glo)}
 #col{transform-origin:100% 50%}body.lside #col{transform-origin:0 50%}
-@keyframes hudOut{to{transform:translateX(70%) skewX(-8deg);opacity:0}}
-@keyframes hudIn{0%{transform:scale(.55);opacity:0;filter:brightness(2.4)}60%{opacity:1;transform:scale(1.02)}100%{transform:none;filter:none}}
-body.lside #col.out{animation-name:hudOutL!important}@keyframes hudOutL{to{transform:translateX(-70%) skewX(8deg);opacity:0}}
-#col.out{animation:hudOut .16s cubic-bezier(.6,0,1,.6) forwards}#col.in{animation:hudIn .3s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 40%}
+/* switch motion: the old HUD smears off sideways with a horizontal motion blur, a light streak cuts across, then the new HUD smears in from the other side and snaps sharp */
+@keyframes hudOut{0%{filter:url(#hblur) brightness(1.3)}100%{transform:translateX(-22%) scaleX(1.25);opacity:0;filter:url(#hblur) brightness(1.6)}}
+@keyframes hudIn{0%{transform:translateX(26%) scaleX(1.3);opacity:0;filter:url(#hblur) brightness(2)}45%{opacity:.9;filter:url(#hblur) brightness(1.6)}70%{transform:translateX(-1%) scaleX(1);opacity:1;filter:url(#hblur2) brightness(1.3)}100%{transform:none;filter:none}}
+body.lside #col.out{animation-name:hudOutL!important}@keyframes hudOutL{0%{filter:url(#hblur)}100%{transform:translateX(22%) scaleX(1.25);opacity:0;filter:url(#hblur)}}
+#col.out{animation:hudOut .24s cubic-bezier(.6,0,1,.6) forwards}#col.in{animation:hudIn .55s cubic-bezier(.15,.75,.25,1) both}
+#swl{position:fixed;z-index:4;pointer-events:none;right:calc(40*var(--k) + env(safe-area-inset-right));width:calc((var(--colw) + 120)*var(--k));top:44%;height:calc(4*var(--k));opacity:0;
+  background:linear-gradient(90deg,transparent,var(--acc) 30%,#fff 50%,var(--acc) 70%,transparent);box-shadow:0 0 calc(18*var(--k)) var(--acc);filter:url(#hblur)}
+body.lside #swl{right:auto;left:calc(40*var(--k) + env(safe-area-inset-left))}
+#swl.go{animation:swl .42s ease-out}@keyframes swl{0%{opacity:0;transform:scaleX(.1) translateY(calc(-60*var(--k)))}35%{opacity:1}100%{opacity:0;transform:scaleX(1.1) translateY(calc(40*var(--k)))}}
 @media (prefers-reduced-motion:reduce){#gauge *,body.boot *{animation:none!important}#col.out,#col.in{animation-duration:.01s!important}}
 </style>
 </head>
@@ -281,11 +286,12 @@ body.lside #col.out{animation-name:hudOutL!important}@keyframes hudOutL{to{trans
 <div id="tele" aria-hidden="true"></div><button id="dayBtn" type="button" aria-label="Daylight mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>DAY</span></button><div id="tele2" aria-hidden="true"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.20-1220</div>
+<div id="ver">XClaude v2026.12.20-1230</div>
 <div id="mic" role="status" aria-live="polite"><div id="micR"><i class="ln"></i><div class="mw"><i style="--h:0.3;animation-delay:-0.26s"></i><i style="--h:0.45;animation-delay:-0.11s"></i><i style="--h:0.85;animation-delay:-0.44s"></i><i style="--h:0.5;animation-delay:-0.17s"></i><i style="--h:0.7;animation-delay:-0.07s"></i><i style="--h:0.95;animation-delay:-0.44s"></i><i style="--h:0.6;animation-delay:-1.01s"></i><i style="--h:0.8;animation-delay:-0.88s"></i><i style="--h:0.55;animation-delay:-0.84s"></i><i style="--h:0.4;animation-delay:-0.24s"></i><i style="--h:0.25;animation-delay:-0.59s"></i></div><svg viewBox="0 0 100 100" aria-hidden="true">
 <circle class="m4" cx="50" cy="50" r="54" stroke-width="5" stroke-dasharray=".7 3.54"/><circle class="m1" cx="50" cy="50" r="46" stroke-width="1"/><circle class="m3" cx="50" cy="50" r="39" stroke-width="1.4" stroke-dasharray="20 41 10 52"/><circle class="m2" cx="50" cy="50" r="46" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="36 253"/>
 <g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="31" width="12" height="23" rx="6"/><path d="M37 48a13 13 0 0 0 26 0M50 61v7M44 68h12"/><path class="slash" d="M32 30l36 42"/></g></svg><div class="mw"><i style="--h:0.25;animation-delay:-0.30s"></i><i style="--h:0.4;animation-delay:-0.19s"></i><i style="--h:0.55;animation-delay:-0.12s"></i><i style="--h:0.8;animation-delay:-0.24s"></i><i style="--h:0.6;animation-delay:-1.02s"></i><i style="--h:0.95;animation-delay:-0.91s"></i><i style="--h:0.7;animation-delay:-0.89s"></i><i style="--h:0.5;animation-delay:-0.88s"></i><i style="--h:0.85;animation-delay:-0.21s"></i><i style="--h:0.45;animation-delay:-0.34s"></i><i style="--h:0.3;animation-delay:-0.69s"></i></div></div>
 <div id="micL"></div><div id="micT"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hblur" x="-60%" y="0" width="220%" height="100%"><feGaussianBlur stdDeviation="22 0"/></filter><filter id="hblur2" x="-30%" y="0" width="160%" height="100%"><feGaussianBlur stdDeviation="6 0"/></filter></svg><i id="swl"></i>
 <div id="pad" aria-label="Touchpad"></div>
 <div id="tpad" aria-label="Trackpad"></div><div id="cur"></div>
 
@@ -298,7 +304,7 @@ body.lside #col.out{animation-name:hudOutL!important}@keyframes hudOutL{to{trans
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Speak</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-1220 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-1230 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -389,9 +395,9 @@ function hudSec(){const B=document.body.classList,st=B.contains('listening')?'LI
   hudMeta()}
 hudSec();setInterval(hudSec,1000);
 let swapping=false;
-function dayMode(on){const B=document.body.classList;if(swapping||on===B.contains('day'))return;store.set('day',on);swapping=true;const c=$('col');c.classList.remove('in');c.classList.add('out');
+function dayMode(on){const B=document.body.classList;if(swapping||on===B.contains('day'))return;store.set('day',on);swapping=true;const c=$('col'),w=$('swl');c.classList.remove('in');c.classList.add('out');setTimeout(()=>{w.classList.remove('go');void w.offsetWidth;w.classList.add('go')},170);
   setTimeout(()=>{B.toggle('day',on);$('dayBtn').querySelector('span').textContent=on?'NIGHT':'DAY';c.classList.remove('out');void c.offsetWidth;c.classList.add('in');renderBar();hudSec();
-    setTimeout(()=>{c.classList.remove('in');swapping=false},340)},170)}
+    setTimeout(()=>{c.classList.remove('in');swapping=false},600)},330)}
 $('dayBtn').onclick=e=>{e.stopPropagation();dayMode(!document.body.classList.contains('day'))};
 if(store.get('day',false)){document.body.classList.add('day');$('dayBtn').querySelector('span').textContent='NIGHT'}new MutationObserver(hudSec).observe(document.body,{attributes:true,attributeFilter:['class']});
 document.body.classList.add('boot');setTimeout(()=>document.body.classList.remove('boot'),2200);
