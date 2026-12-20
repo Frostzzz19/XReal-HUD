@@ -65,7 +65,7 @@ body.lside #clock{flex-direction:row-reverse}
 #sv{font-size:calc(84*var(--k));line-height:1;color:var(--ink)}#sv small{font-size:.32em;color:var(--dim);margin-left:.25em}
 #hd{font-size:calc(28*var(--k));color:var(--dim);margin-top:calc(6*var(--k))}#hd b{color:var(--sig);font-weight:600}
 #wx{color:var(--ink)}
-#cmp{display:none;height:calc(100*var(--k));overflow:hidden;padding:0}body.cmpon.cmpctx #cmp{display:block}
+#cmp{display:none;height:calc(116*var(--k));overflow:hidden;padding:0}#cmp #tape{top:calc(28*var(--k))}body.cmpon.cmpctx #cmp{display:block}
 #tape{position:absolute;top:calc(12*var(--k));left:0;white-space:nowrap;will-change:transform;transition:transform .12s linear}
 #tape span{display:inline-block;width:calc(45*var(--k));text-align:center;font-size:calc(24*var(--k));color:var(--dim)}
 #tape span.c{color:var(--ink);font-family:"Chakra Petch",sans-serif;font-weight:600}#tape span.c4{color:var(--sig);font-size:calc(30*var(--k))}
@@ -140,6 +140,13 @@ body.lside #dots{justify-content:flex-start}
 #navbot{display:flex;justify-content:space-between;align-items:end;margin-top:calc(16*var(--k));gap:calc(20*var(--k))}
 #eta{font-size:calc(24*var(--k));color:var(--dim)}#eta b{color:var(--ink);font-weight:500}
 #mini{width:calc(160*var(--k));height:calc(160*var(--k));flex:none}
+/* bigger map during a route (Ichi): the nav panel takes the free height and the map fills it */
+body.navon:not(.appon) #ai{display:none}
+body.navon:not(.appon) #nav{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+body.navon:not(.appon) #navbot{flex:1 1 auto;min-height:0;flex-direction:column;align-items:stretch}
+body.navon:not(.appon) #mini,body.cmpon.navon:not(.appon) #mini,body.spdon.navon:not(.appon) #mini{width:100%;height:auto;flex:1 1 auto;min-height:calc(240*var(--k))}
+.chint{position:absolute;left:calc(34*var(--k));top:calc(8*var(--k));padding:0 calc(8*var(--k));white-space:nowrap;font:500 calc(12*var(--k))/1.2 'Chakra Petch',sans-serif;letter-spacing:.12em;color:var(--dim);opacity:.75;text-transform:uppercase;pointer-events:none}
+#appV .chint{left:50%;top:auto;bottom:calc(2*var(--k));transform:translateX(-50%)}
 #dest{font-size:calc(22*var(--k));color:var(--sig);margin-bottom:calc(10*var(--k));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bar{display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--k));flex:none}
 #bar button{display:flex;align-items:center;gap:calc(12*var(--k));font:500 calc(26*var(--k))/1.1 Inter,sans-serif;color:var(--ink);background:#000;text-align:start;
@@ -288,7 +295,7 @@ body.spInU #col::before,body.spInU #col::after{animation:spIn .45s cubic-bezier(
   <div id="clock" class="box"><div id="gauge" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="g1" cx="50" cy="50" r="48" stroke-width="3.2" stroke-dasharray=".6 4.43"/><circle class="g2" cx="50" cy="50" r="42" stroke-width=".6"/><circle class="g3" cx="50" cy="50" r="45" stroke-width="1.2" stroke-dasharray="44 18 8 18 90 105"/></svg><canvas id="gmod"></canvas><b><span id="gsv">STANDBY</span></b></div><div id="spd"><div id="sv" class="num">0<small>mph</small></div><div id="hd"><b>N</b> 0°</div></div>
     <div id="ct"><svg id="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" stroke-width=".6" stroke-dasharray="1 3"/><circle cx="50" cy="50" r="40" stroke-width="1.2" stroke-dasharray="40 12 8 12 60 20"/><circle cx="50" cy="50" r="34" stroke-width=".5"/></svg><div id="time" class="num">--:--</div><div id="date"><span id="dd">&nbsp;</span><span id="wx"></span></div>
     <div id="dots"><b><i id="dAI"></i>Claude</b><b><i id="dGPS"></i>GPS</b><b><i id="dMic"></i>Mic</b></div></div></div>
-  <div id="cmp" class="box"><div id="tape"></div><i id="caret"></i><div id="cdeg" class="num"></div></div>
+  <div id="cmp" class="box"><div id="tape"></div><i id="caret"></i><div id="cdeg" class="num"></div><div class="chint"></div></div>
   <div id="cards"></div>
   <div id="nav" class="box"><div id="dest"></div>
     <div id="navtop"><div id="arrow"></div><div><div id="dist" class="num">—</div><div id="instr"></div></div></div>
@@ -299,7 +306,7 @@ body.spInU #col::before,body.spInU #col::after{animation:spIn .45s cubic-bezier(
 <div id="tele" aria-hidden="true"></div><button id="dayBtn" type="button" aria-label="Daylight mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>DAY</span></button><div id="tele2" aria-hidden="true"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.20-0630</div>
+<div id="ver">XClaude v2026.12.20-0640</div>
 <div id="mic" role="status" aria-live="polite"><div id="micR"><i class="ln"></i><div class="mw"><i style="--h:0.3;animation-delay:-0.26s"></i><i style="--h:0.45;animation-delay:-0.11s"></i><i style="--h:0.85;animation-delay:-0.44s"></i><i style="--h:0.5;animation-delay:-0.17s"></i><i style="--h:0.7;animation-delay:-0.07s"></i><i style="--h:0.95;animation-delay:-0.44s"></i><i style="--h:0.6;animation-delay:-1.01s"></i><i style="--h:0.8;animation-delay:-0.88s"></i><i style="--h:0.55;animation-delay:-0.84s"></i><i style="--h:0.4;animation-delay:-0.24s"></i><i style="--h:0.25;animation-delay:-0.59s"></i></div><svg viewBox="0 0 100 100" aria-hidden="true">
 <circle class="m4" cx="50" cy="50" r="54" stroke-width="5" stroke-dasharray=".7 3.54"/><circle class="m1" cx="50" cy="50" r="46" stroke-width="1"/><circle class="m3" cx="50" cy="50" r="39" stroke-width="1.4" stroke-dasharray="20 41 10 52"/><circle class="m2" cx="50" cy="50" r="46" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="36 253"/>
 <g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="31" width="12" height="23" rx="6"/><path d="M37 48a13 13 0 0 0 26 0M50 61v7M44 68h12"/><path class="slash" d="M32 30l36 42"/></g></svg><div class="mw"><i style="--h:0.25;animation-delay:-0.30s"></i><i style="--h:0.4;animation-delay:-0.19s"></i><i style="--h:0.55;animation-delay:-0.12s"></i><i style="--h:0.8;animation-delay:-0.24s"></i><i style="--h:0.6;animation-delay:-1.02s"></i><i style="--h:0.95;animation-delay:-0.91s"></i><i style="--h:0.7;animation-delay:-0.89s"></i><i style="--h:0.5;animation-delay:-0.88s"></i><i style="--h:0.85;animation-delay:-0.21s"></i><i style="--h:0.45;animation-delay:-0.34s"></i><i style="--h:0.3;animation-delay:-0.69s"></i></div></div>
@@ -318,7 +325,7 @@ body.spInU #col::before,body.spInU #col::after{animation:spIn .45s cubic-bezier(
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Speak</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-0630 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-0640 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -835,17 +842,40 @@ function draw(){
   mini();if(done&&!nav.doneAt){nav.doneAt=Date.now();setTimeout(()=>nav.doneAt&&stopNav(),15000)}
 }
 function mini(){
-  const c=$('mini'),dpr=devicePixelRatio||1,W=c.clientWidth*dpr,H=c.clientHeight*dpr;if(!W)return;c.width=W;c.height=H;
-  const g=c.getContext('2d'),R0=Math.min(W,H)/2,sc=R0/220,h=-nav.heading*rad,cos=Math.cos(h),sin=Math.sin(h),p=nav.pos;
-  g.clearRect(0,0,W,H);g.strokeStyle=PAL.line;g.lineWidth=2*dpr;g.beginPath();g.arc(W/2,H/2,R0-dpr,0,7);g.stroke();
-  g.save();g.beginPath();g.arc(W/2,H/2,R0-2*dpr,0,7);g.clip();
-  g.strokeStyle=PAL.sig;g.lineWidth=5*dpr;g.lineJoin=g.lineCap='round';g.beginPath();
-  nav.route.geometry.coordinates.forEach((q,i)=>{const x=(q[0]-p.lon)*rad*R*Math.cos(p.lat*rad),y=(q[1]-p.lat)*rad*R;
-    const X=W/2+(x*cos-y*sin)*sc,Y=H/2-(x*sin+y*cos)*sc;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();g.restore();
-  g.fillStyle=PAL.ink;g.beginPath();g.moveTo(W/2,H/2-14*dpr);g.lineTo(W/2+10*dpr,H/2+10*dpr);g.lineTo(W/2,H/2+4*dpr);g.lineTo(W/2-10*dpr,H/2+10*dpr);g.closePath();g.fill();
+  const c=$('mini'),dpr=devicePixelRatio||1,W=Math.round(c.clientWidth*dpr),H=Math.round(c.clientHeight*dpr);if(!W||!H)return;c.width=W;c.height=H;
+  /* heading-up map around you: range rings, north marker, route ahead bright, the next turn and the destination marked */
+  const g=c.getContext('2d'),big=W>300*dpr,R0=big?Math.min(W/2,H*.62):Math.min(W,H)/2,range=big?260:220,sc=R0/range,h=-nav.heading*rad,cos=Math.cos(h),sin=Math.sin(h),p=nav.pos,cx=W/2,cy=big?H*.62:H/2;
+  const at=q=>{const x=(q[0]-p.lon)*rad*R*Math.cos(p.lat*rad),y=(q[1]-p.lat)*rad*R;return[cx+(x*cos-y*sin)*sc,cy-(x*sin+y*cos)*sc]};
+  g.clearRect(0,0,W,H);g.save();
+  if(big){g.beginPath();g.rect(0,0,W,H);g.clip()}else{g.beginPath();g.arc(cx,cy,R0-2*dpr,0,7);g.clip()}
+  /* rings every 100 m and a faint grid of bearings */
+  g.strokeStyle=PAL.line;g.lineWidth=1.5*dpr;g.fillStyle=PAL.dim;g.font=`${11*dpr}px 'Chakra Petch',sans-serif`;g.textAlign='left';
+  for(const m of[50,100,200,300]){const r=m*sc;g.globalAlpha=m===50?.5:.8;g.setLineDash(m===50?[3*dpr,5*dpr]:[]);g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+    if(big&&m!==50){g.globalAlpha=.7;g.fillText(m+' m',cx+r*.72+4*dpr,cy-r*.7)}}
+  g.setLineDash([]);g.globalAlpha=.35;for(let a=0;a<12;a++){const t=a*Math.PI/6;g.beginPath();g.moveTo(cx+Math.cos(t)*14*dpr,cy+Math.sin(t)*14*dpr);g.lineTo(cx+Math.cos(t)*R0*2,cy+Math.sin(t)*R0*2);g.stroke()}
+  g.globalAlpha=1;
+  /* route: walked part dim, ahead bright */
+  const co=nav.route.geometry.coordinates;let k=0,best=1e18;co.forEach((q,i)=>{const d=hav(p,ll(q));if(d<best){best=d;k=i}});
+  g.lineJoin=g.lineCap='round';
+  g.strokeStyle=PAL.line;g.lineWidth=4*dpr;g.beginPath();co.slice(0,k+1).forEach((q,i)=>{const[X,Y]=at(q);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+  g.strokeStyle=PAL.sig;g.lineWidth=(big?7:5)*dpr;g.shadowColor=PAL.a(.6);g.shadowBlur=10*dpr;g.beginPath();g.moveTo(cx,cy);co.slice(k).forEach(q=>{const[X,Y]=at(q);g.lineTo(X,Y)});g.stroke();g.shadowBlur=0;
+  /* next turn and destination */
+  const st=nav.steps,nx=st[Math.min(nav.idx+1,st.length-1)];
+  if(nx){const[X,Y]=at(nx.maneuver.location);g.fillStyle='#000';g.strokeStyle=PAL.ink;g.lineWidth=2.5*dpr;g.beginPath();g.arc(X,Y,7*dpr,0,7);g.fill();g.stroke()}
+  {const[X,Y]=at(co[co.length-1]);g.fillStyle=PAL.acc;g.beginPath();g.moveTo(X,Y-11*dpr);g.lineTo(X+8*dpr,Y);g.lineTo(X,Y+11*dpr);g.lineTo(X-8*dpr,Y);g.closePath();g.fill()}
+  g.restore();
+  /* north marker on the edge, turning with your heading */
+  if(big){const t=h-Math.PI/2,r=Math.min(R0*1.0,Math.min(cx,cy)-16*dpr),nxp=cx+Math.cos(t)*r,nyp=cy+Math.sin(t)*r,X=Math.max(14*dpr,Math.min(W-14*dpr,nxp)),Y=Math.max(14*dpr,Math.min(H-14*dpr,nyp));
+    g.fillStyle='#000';g.strokeStyle=PAL.sig;g.lineWidth=2*dpr;g.beginPath();g.arc(X,Y,12*dpr,0,7);g.fill();g.stroke();g.fillStyle=PAL.sig;g.font=`600 ${14*dpr}px 'Chakra Petch',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('N',X,Y+1*dpr);g.textBaseline='alphabetic'}
+  else{g.strokeStyle=PAL.line;g.lineWidth=2*dpr;g.beginPath();g.arc(cx,cy,R0-dpr,0,7);g.stroke()}
+  /* you */
+  g.fillStyle=PAL.ink;g.beginPath();g.moveTo(cx,cy-16*dpr);g.lineTo(cx+11*dpr,cy+11*dpr);g.lineTo(cx,cy+5*dpr);g.lineTo(cx-11*dpr,cy+11*dpr);g.closePath();g.fill();
 }
 function stopNav(){nav.on=false;nav.doneAt=0;clearInterval(nav.timer);if(nav.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(nav.watch);nav.watch=null;document.body.classList.remove('navon');status();navLabel()}
 /* demo: a made-up four-turn walk, simulated at 5x walking speed */
+/* how to hold the phone for the best heading, worded for the device (Ichi) */
+const CHINT=/Android/i.test(navigator.userAgent)?'Compass best with phone flat · figure 8 if it drifts':/iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>0?'Compass best with iPhone flat, screen up':'Compass needs a phone or tablet';
+function chintFill(){document.querySelectorAll('.chint').forEach(e=>e.textContent=CHINT)}
 function startDemo(name){
   stopNav();const b={lat:37.7793,lon:-122.4193},m2=(e,n)=>[b.lon+e/(R*Math.cos(b.lat*rad))/rad,b.lat+n/R/rad];
   const pts=[[0,0],[0,140],[190,140],[190,230],[260,260]],names=['Harbor Street','Lantern Avenue','Mill Lane','Garden Walk',''];
@@ -1169,7 +1199,7 @@ const APPS={
  aid:{start:aidList,stop(){},tap(){aidStep(1)},swipe(d){aidStep(d<0?1:-1)}},
  notes:{start(){noteDel=null;notesDraw()},stop(){noteDel=null}},
  tele:{start(){appView('Teleprompter','');teleStart(store.get('tele','Welcome to the XClaude teleprompter.\n\nTap Edit script to paste your own words. Tap the black touchpad to pause or resume, and use Slower and Faster to set the pace.'),'Teleprompter')},stop(){tp.play=false;tp.el=null;cancelAnimationFrame(tp.raf)},tap:teleToggle,swipe(d){teleSpeed(d<0?10:-10)}},
- compass:{start(){appView('Compass','');const v=$('appV');v.innerHTML=dialSVG();dialA=0;drawDial()},stop(){}},
+ compass:{start(){appView('Compass','');const v=$('appV');v.innerHTML=dialSVG()+'<div class="chint"></div>';v.style.position='relative';chintFill();dialA=0;drawDial()},stop(){}},
  trans:{start(){appView('Live translation','');trStart()},stop(){trStop()},tap(){tr.on?trStop():trStart()}},
 };
 
@@ -1215,7 +1245,7 @@ function renderBar(){const nx=menu==='nav'||curApp==='compass'||nav.on;document.
     b.className=(menu==='main'?'':ic==='back'?'back':'sub')+(on?' on':'');
     b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span></span>`;b.querySelector('span').textContent=typeof lab==='function'?lab():lab;
     b.onclick=()=>{const m0=menu;fn();if(menu!==m0)return;if(menu!=='main'&&ic!=='back'&&!stay&&!(menu==='nav'&&ic==='nav'))openMenu('main');else if(menu!=='main')openMenu(menu)};bar.append(b)}}
-renderBar();barReady=true;
+renderBar();barReady=true;chintFill();
 $('q').onclick=()=>talk('ask');
 let sx=0,sy=0,st0=0;
 $('pad').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;st0=Date.now()});
