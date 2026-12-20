@@ -227,7 +227,7 @@ body.lside #mic{right:env(safe-area-inset-right);left:calc((72 + 760 + 30)*var(-
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.20-0455</div>
+<div id="ver">XClaude v2026.12.20-0500</div>
 <div id="mic" role="status" aria-live="polite"><div id="micR"><i class="ln"></i><div class="mw"><i style="--h:0.3;animation-delay:-0.26s"></i><i style="--h:0.45;animation-delay:-0.11s"></i><i style="--h:0.85;animation-delay:-0.44s"></i><i style="--h:0.5;animation-delay:-0.17s"></i><i style="--h:0.7;animation-delay:-0.07s"></i><i style="--h:0.95;animation-delay:-0.44s"></i><i style="--h:0.6;animation-delay:-1.01s"></i><i style="--h:0.8;animation-delay:-0.88s"></i><i style="--h:0.55;animation-delay:-0.84s"></i><i style="--h:0.4;animation-delay:-0.24s"></i><i style="--h:0.25;animation-delay:-0.59s"></i></div><svg viewBox="0 0 100 100" aria-hidden="true">
 <circle class="m4" cx="50" cy="50" r="54" stroke-width="5" stroke-dasharray=".7 3.54"/><circle class="m1" cx="50" cy="50" r="46" stroke-width="1"/><circle class="m3" cx="50" cy="50" r="39" stroke-width="1.4" stroke-dasharray="20 41 10 52"/><circle class="m2" cx="50" cy="50" r="46" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="36 253"/>
 <g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="31" width="12" height="23" rx="6"/><path d="M37 48a13 13 0 0 0 26 0M50 61v7M44 68h12"/><path class="slash" d="M32 30l36 42"/></g></svg><div class="mw"><i style="--h:0.25;animation-delay:-0.30s"></i><i style="--h:0.4;animation-delay:-0.19s"></i><i style="--h:0.55;animation-delay:-0.12s"></i><i style="--h:0.8;animation-delay:-0.24s"></i><i style="--h:0.6;animation-delay:-1.02s"></i><i style="--h:0.95;animation-delay:-0.91s"></i><i style="--h:0.7;animation-delay:-0.89s"></i><i style="--h:0.5;animation-delay:-0.88s"></i><i style="--h:0.85;animation-delay:-0.21s"></i><i style="--h:0.45;animation-delay:-0.34s"></i><i style="--h:0.3;animation-delay:-0.69s"></i></div></div>
@@ -244,7 +244,7 @@ body.lside #mic{right:env(safe-area-inset-right);left:calc((72 + 760 + 30)*var(-
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Speak</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-0455 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-0500 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -261,17 +261,8 @@ body.lside #mic{right:env(safe-area-inset-right);left:calc((72 + 760 + 30)*var(-
     <label class="chk"><input id="sTrack" type="checkbox">Trackpad mode: drag anywhere to move a cursor, let go to press</label>
     <label class="f"><span>Trackpad speed</span><input id="sSens" type="range" min="0.8" max="3" step="0.1"></label>
     <label class="chk" hidden><input id="sKb" type="checkbox">HUD keyboard: slide to a key, let go to type (instead of the phone keyboard)</label>
-    <label class="chk"><input id="sSpeak" type="checkbox">Speak answers aloud</label>
-    <div hidden><label class="f"><span>Assistant voice</span><select id="sVoice">
-      <option value="edith">Assistant</option></select></label>
-    
-    <label class="f"><span>Voice ID 1</span><input id="sElJ" autocomplete="off" placeholder="default: Daniel, British man"></label>
-    <label class="f"><span>Voice ID 2</span><input id="sElF" autocomplete="off" placeholder="default: Alice, British woman; "></label>
-    
-    </div>
-    <label class="f"><span>ElevenLabs API key (optional, better voice; stays on this device only)</span><input id="sEleven" type="password" autocomplete="off" placeholder="sk_…"></label>
-    <label class="f"><span>ElevenLabs voice ID (optional)</span><input id="sElE" autocomplete="off" placeholder="default: Sarah, American woman"></label>
-    <button class="btn" id="sVoiceTest" type="button">Hear the voice</button>
+    <label class="chk" hidden><input id="sSpeak" type="checkbox">Speak answers aloud</label>
+    <button class="btn" id="sVoiceTest" type="button" hidden>Hear the voice</button>
     <label class="chk"><input id="sBrief" type="checkbox">Morning briefing when first opened each day</label>
     <label class="chk"><input id="sDemo" type="checkbox">Demo route (no GPS)</label>
   </div>
@@ -285,7 +276,7 @@ body.lside #mic{right:env(safe-area-inset-right);left:calc((72 + 760 + 30)*var(-
 const $=id=>document.getElementById(id);
 let barReady=false;
 const store={get(k,d){try{const v=localStorage.getItem('halo.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('halo.'+k,JSON.stringify(v))}catch{}}};
-const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',true),voice:store.get('voice','jarvis'),eleven:store.get('eleven',''),elJ:store.get('elJ',''),elF:store.get('elF',''),elE:store.get('elE',''),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),relay:store.get('relay','')||'https://xclaude-relay.mipgamer77.workers.dev',range:Math.min(50,store.get('range3',50)),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6),kb:false};
+const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',true),voice:store.get('voice','jarvis'),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),relay:store.get('relay','')||'https://xclaude-relay.mipgamer77.workers.dev',range:Math.min(50,store.get('range3',50)),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6),kb:false};
 const inClaude=!!(window.claude&&typeof window.claude.use==='function');
 let sample=null,dict=null;
 if(inClaude){claude.use('sample').then(s=>{sample=s;status()}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;wireDict()}).catch(()=>{})}
@@ -297,8 +288,8 @@ function apply(){
   document.documentElement.style.setProperty('--scale',S.scale);document.documentElement.style.setProperty('--glow',S.glow);
   status();
 }
-function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sVoice').value=S.voice;$('sEleven').value=S.eleven;$('sElJ').value=S.elJ;$('sElF').value=S.elF;$('sElE').value=S.elE;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sTrack').checked=S.track;$('sKb').checked=S.kb;$('sSens').value=S.sens;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sRelay').value=S.relay;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
-function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,voice:$('sVoice').value,eleven:$('sEleven').value.trim(),elJ:$('sElJ').value.trim(),elF:$('sElF').value.trim(),elE:$('sElE').value.trim(),demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,track:$('sTrack').checked,kb:$('sKb').checked,sens:+$('sSens').value,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim(),relay:$('sRelay').value.trim().replace(/\/+$/,'')});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
+function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sTrack').checked=S.track;$('sKb').checked=S.kb;$('sSens').value=S.sens;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sRelay').value=S.relay;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
+function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,track:$('sTrack').checked,kb:$('sKb').checked,sens:+$('sSens').value,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim(),relay:$('sRelay').value.trim().replace(/\/+$/,'')});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
 for(const id of ['sEye','sScale','sGlow'])$(id).addEventListener('input',()=>{S.eye=$('sEye').value;S.scale=+$('sScale').value;S.glow=+$('sGlow').value;apply()});
 $('sDone').onclick=closeSheet;
 function goFull(){const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return Promise.resolve();
@@ -437,19 +428,13 @@ function srFresh(){const o=V.r;V.r=null;V.busy=false;if(o){o.onend=o.onresult=o.
    time so the first words start quickly. With no relay speech (or the device voice chosen) it uses the phone's own voice. */
 const VOICES={jarvis:{sp:'draco',dev:/daniel|arthur|oliver|en-gb.*male/i,lang:'en-GB'},edith:{sp:'athena',dev:/samantha|ava|allison|susan|en-us/i,lang:'en-US'},
   friday:{sp:'theia',dev:/fiona|moira|en-scotland|en-ie/i,lang:'en-GB'},atlas:{sp:'orion',dev:/aaron|fred|alex|en-us/i,lang:'en-US'}};
-S.voice='edith';/* one voice only (Ichi): calm American woman on the free relay */
-/* ElevenLabs (if a key is set in Settings; the key lives only in this browser's storage, never in the code), else the relay's Aura voices */
-const ELDEF={jarvis:'onwK4e9ZLuTAKqWW03F9',friday:'Xb7hH8MSUJpSbSDYk0k2',edith:'EXAVITQu4vr4xnSDxMaL'},ELK={jarvis:'elJ',friday:'elF',edith:'elE'};
-function canTTS(){return !inClaude&&!!ttsCtx()&&(!!S.eleven||(!!relayBase()&&!tts.noRelay))}
+S.voice='edith';S.speak=false;/* voices switched off for now (Ichi, 2026-12-20): no spoken answers or greeting; code kept for later *//* one voice only (Ichi): calm American woman on the free relay */
+function canTTS(){return !inClaude&&!!ttsCtx()&&!!relayBase()&&!tts.noRelay}
 async function ttsRaw(text,v,signal){
-  if(S.eleven){const id=S[ELK[S.voice]]||ELDEF[S.voice]||ELDEF.jarvis;
-    const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(id)+'?output_format=mp3_44100_64',{method:'POST',signal,
-      headers:{'content-type':'application/json','xi-api-key':S.eleven,accept:'audio/mpeg'},body:JSON.stringify({text,model_id:'eleven_flash_v2_5',voice_settings:{stability:.5,similarity_boost:.8}})});
-    if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();m=(j.detail&&(j.detail.message||j.detail.status))||m}catch{}if(!ttsRaw.warned){ttsRaw.warned=1;toast('ElevenLabs: '+m)}throw new Error(m)}
-    return r.arrayBuffer()}
   const r=await fetch(relayBase()+'/tts',{method:'POST',signal,headers:{'content-type':'application/json'},body:JSON.stringify({text,speaker:v.sp})});
   if(r.status===501||r.status===404||r.status===400){const j=await r.json().catch(()=>null);if(r.status!==400||(j&&j.error==='lat and lon required'))tts.noRelay=true;throw new Error('no relay speech')}
   if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}
+['eleven','elJ','elF','elE'].forEach(k=>{try{localStorage.removeItem('halo.'+k)}catch{}});
 const tts={ac:null,q:[],playing:null,gen:0,noRelay:false};
 function ttsCtx(){if(!tts.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;tts.ac=new AC();
   /* gentle HUD colour: trim the lows, a touch of presence and a short slap echo */
@@ -458,7 +443,7 @@ function ttsCtx(){if(!tts.ac){const AC=window.AudioContext||window.webkitAudioCo
   hp.connect(pk);pk.connect(tts.ac.destination);pk.connect(dl);dl.connect(wet);wet.connect(tts.ac.destination);tts.in=hp}return tts.ac}
 /* iOS only lets audio play after a tap, so the speech player is unlocked on the first touch */
 function ttsUnlock(){const c=ttsCtx();if(c&&c.state!=='running')c.resume().catch(()=>{});if(c&&!tts.unl){tts.unl=1;const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}}
-document.addEventListener('touchend',ttsUnlock,{capture:true,passive:true});setTimeout(()=>{try{greetWarm()}catch{}},3000);document.addEventListener('click',ttsUnlock,{capture:true});
+document.addEventListener('touchend',ttsUnlock,{capture:true,passive:true});document.addEventListener('click',ttsUnlock,{capture:true});
 function sayClean(t){return String(t).replace(/```[\s\S]*?```/g,' ').replace(/`([^`]*)`/g,'$1').replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'link').replace(/[*_#>~|]+/g,' ').replace(/^\s*[-•]\s+/gm,'').replace(/\s+/g,' ').trim()}
 function sayChunks(t){const parts=t.match(/[^.!?]+[.!?]*\s*/g)||[t],out=[];let cur='';for(const p of parts){if((cur+p).length>(out.length?380:160)&&cur){out.push(cur.trim());cur=''}cur+=p}if(cur.trim())out.push(cur.trim());return out.slice(0,12)}
 function sayStop(){tts.gen++;tts.q=[];try{tts.playing&&tts.playing.stop()}catch{}tts.playing=null;try{speechSynthesis.cancel()}catch{}document.body.classList.remove('speaking')}
@@ -517,9 +502,9 @@ function toWav(bufs,rate){const n=bufs.reduce((a,b)=>a+b.length,0),all=new Float
 const GREET={jarvis:['At your service.','How may I help?','Yes? I\'m listening.','What can I do for you?'],
   friday:['Hey boss, what do you need?','I\'m here. What\'s up?','Go ahead, boss.'],edith:['Online. Go ahead.','Listening. What do you need?','Standing by.','I\'m here. How can I help?']};
 const gcache={};let greeting=null;
-async function ttsBuf(text,v){const k=(S.eleven?'el:'+(S[ELK[S.voice]]||S.voice):v.sp)+'|'+text;if(gcache[k])return gcache[k];const c=ttsCtx(),ab=new AbortController(),t=setTimeout(()=>ab.abort(),4000);
+async function ttsBuf(text,v){const k=v.sp+'|'+text;if(gcache[k])return gcache[k];const c=ttsCtx(),ab=new AbortController(),t=setTimeout(()=>ab.abort(),4000);
   try{return gcache[k]=await c.decodeAudioData(await ttsRaw(text,v,ab.signal))}finally{clearTimeout(t)}}
-function greetWarm(){const v=VOICES[S.voice],gk=S.voice+(S.eleven?'el':'');if(!v||!canTTS()||greetWarm[gk])return;greetWarm[gk]=1;(GREET[S.voice]||[]).forEach((l,i)=>setTimeout(()=>ttsBuf(l,v).catch(()=>{}),800+i*400))}
+function greetWarm(){const v=VOICES[S.voice],gk=S.voice;if(!v||!canTTS()||greetWarm[gk])return;greetWarm[gk]=1;(GREET[S.voice]||[]).forEach((l,i)=>setTimeout(()=>ttsBuf(l,v).catch(()=>{}),800+i*400))}
 function greet(){const v=VOICES[S.voice]||VOICES.jarvis,L=GREET[S.voice]||GREET.jarvis,line=L[Math.floor(Math.random()*L.length)];sayStop();
   return new Promise(res=>{let ok=false;const done=()=>{if(ok)return;ok=true;clearTimeout(cap);greeting=null;res()};const cap=setTimeout(done,5000);
     greeting={skip:()=>{try{greeting&&greeting.src&&greeting.src.stop()}catch{}try{speechSynthesis.cancel()}catch{}done()}};const G=greeting;
@@ -1092,7 +1077,7 @@ function tEnd(e,cancel){if(e.pointerId!==tc.id)return;tc.id=null;$('cur').classL
 $('tpad').addEventListener('pointerup',e=>tEnd(e));$('tpad').addEventListener('pointercancel',e=>tEnd(e,true));
 addEventListener('resize',curEl);curEl();
 $('sVoiceTest').onclick=()=>{const v='edith',o=S.voice;S.voice=v;ttsUnlock();say('Systems online. I have eyes on everything around you. How can I help?');S.voice=o};
-if(!store.get('voiceMig',0)){S.speak=true;store.set('speak',true);store.set('voiceMig',1)}
+
 document.addEventListener('keydown',e=>{
   if($('sheet').classList.contains('open')){if(e.key==='Escape')closeSheet();return}
   if($('typer').classList.contains('open')||$('teleSheet').classList.contains('open'))return;
