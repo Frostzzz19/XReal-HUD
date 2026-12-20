@@ -227,7 +227,7 @@ body.lside #mic{right:env(safe-area-inset-right);left:calc((72 + 760 + 30)*var(-
   <div id="bar"></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 </div><div id="toast"></div></div></div>
-<div id="ver">XClaude v2026.12.10-1840</div>
+<div id="ver">XClaude v2026.12.20-0410</div>
 <div id="mic" role="status" aria-live="polite"><div id="micR"><i class="ln"></i><div class="mw"><i style="--h:0.3;animation-delay:-0.26s"></i><i style="--h:0.45;animation-delay:-0.11s"></i><i style="--h:0.85;animation-delay:-0.44s"></i><i style="--h:0.5;animation-delay:-0.17s"></i><i style="--h:0.7;animation-delay:-0.07s"></i><i style="--h:0.95;animation-delay:-0.44s"></i><i style="--h:0.6;animation-delay:-1.01s"></i><i style="--h:0.8;animation-delay:-0.88s"></i><i style="--h:0.55;animation-delay:-0.84s"></i><i style="--h:0.4;animation-delay:-0.24s"></i><i style="--h:0.25;animation-delay:-0.59s"></i></div><svg viewBox="0 0 100 100" aria-hidden="true">
 <circle class="m4" cx="50" cy="50" r="54" stroke-width="5" stroke-dasharray=".7 3.54"/><circle class="m1" cx="50" cy="50" r="46" stroke-width="1"/><circle class="m3" cx="50" cy="50" r="39" stroke-width="1.4" stroke-dasharray="20 41 10 52"/><circle class="m2" cx="50" cy="50" r="46" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="36 253"/>
 <g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="31" width="12" height="23" rx="6"/><path d="M37 48a13 13 0 0 0 26 0M50 61v7M44 68h12"/><path class="slash" d="M32 30l36 42"/></g></svg><div class="mw"><i style="--h:0.25;animation-delay:-0.30s"></i><i style="--h:0.4;animation-delay:-0.19s"></i><i style="--h:0.55;animation-delay:-0.12s"></i><i style="--h:0.8;animation-delay:-0.24s"></i><i style="--h:0.6;animation-delay:-1.02s"></i><i style="--h:0.95;animation-delay:-0.91s"></i><i style="--h:0.7;animation-delay:-0.89s"></i><i style="--h:0.5;animation-delay:-0.88s"></i><i style="--h:0.85;animation-delay:-0.21s"></i><i style="--h:0.45;animation-delay:-0.34s"></i><i style="--h:0.3;animation-delay:-0.69s"></i></div></div>
@@ -244,7 +244,7 @@ body.lside #mic{right:env(safe-area-inset-right);left:calc((72 + 760 + 30)*var(-
   <div class="row"><button class="btn pri" id="teleOk">Start</button><button class="btn" id="telePaste">Paste</button><button class="btn" id="teleType">Speak</button><button class="btn" id="teleClr">Clear</button><button class="btn" id="teleX">Cancel</button></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-label="Setup">
-  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.10-1840 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
+  <h2>XClaude setup</h2><p style="margin:0 0 6px">Version v2026.12.20-0410 · an unofficial personal project, not made by or affiliated with XREAL or Anthropic.</p>
   <p>Black is see-through in the glasses, so only the HUD column lights up. Keep the glasses in normal 2D mode.</p>
   <div class="grid">
     <label class="f"><span>HUD side</span><select id="sEye"><option value="r">Right side (left stays clear)</option><option value="l">Left side (right stays clear)</option></select></label>
@@ -261,7 +261,14 @@ body.lside #mic{right:env(safe-area-inset-right);left:calc((72 + 760 + 30)*var(-
     <label class="chk"><input id="sTrack" type="checkbox">Trackpad mode: drag anywhere to move a cursor, let go to press</label>
     <label class="f"><span>Trackpad speed</span><input id="sSens" type="range" min="0.8" max="3" step="0.1"></label>
     <label class="chk" hidden><input id="sKb" type="checkbox">HUD keyboard: slide to a key, let go to type (instead of the phone keyboard)</label>
-    <label class="chk"><input id="sSpeak" type="checkbox">Read answers aloud</label>
+    <label class="chk"><input id="sSpeak" type="checkbox">Speak answers aloud</label>
+    <label class="f"><span>Assistant voice</span><select id="sVoice">
+      <option value="jarvis">Butler: calm British man (Jarvis-style)</option>
+      <option value="edith">Sentinel: cool British woman (EDITH-style)</option>
+      <option value="friday">Wingmate: bright, friendly woman (FRIDAY-style)</option>
+      <option value="atlas">Atlas: deep, steady American man</option>
+      <option value="device">This device's own voice (offline)</option></select></label>
+    <button class="btn" id="sVoiceTest" type="button">Hear this voice</button>
     <label class="chk"><input id="sBrief" type="checkbox">Morning briefing when first opened each day</label>
     <label class="chk"><input id="sDemo" type="checkbox">Demo route (no GPS)</label>
   </div>
@@ -275,7 +282,7 @@ body.lside #mic{right:env(safe-area-inset-right);left:calc((72 + 760 + 30)*var(-
 const $=id=>document.getElementById(id);
 let barReady=false;
 const store={get(k,d){try{const v=localStorage.getItem('halo.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('halo.'+k,JSON.stringify(v))}catch{}}};
-const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',false),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),relay:store.get('relay','')||'https://xclaude-relay.mipgamer77.workers.dev',range:Math.min(50,store.get('range3',50)),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6),kb:false};
+const S={eye:store.get('side','r'),scale:store.get('scale',1),glow:store.get('glow',1),mode:store.get('mode','foot'),model:store.get('model','claude-opus-5-5'),key:store.get('key',''),speak:store.get('speak',true),voice:store.get('voice','jarvis'),demo:store.get('demo',false),units:store.get('units',/^en-(US|GB)/.test(navigator.language)?'mph':'kmh'),brief:store.get('brief',false),spd:store.get('spd',false),cmp:store.get('cmp',false),from:store.get('from','fr-FR'),to:store.get('to','English'),audd:store.get('audd',''),relay:store.get('relay','')||'https://xclaude-relay.mipgamer77.workers.dev',range:Math.min(50,store.get('range3',50)),track:store.get('track',matchMedia('(pointer: coarse)').matches),sens:store.get('sens',1.6),kb:false};
 const inClaude=!!(window.claude&&typeof window.claude.use==='function');
 let sample=null,dict=null;
 if(inClaude){claude.use('sample').then(s=>{sample=s;status()}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;wireDict()}).catch(()=>{})}
@@ -287,8 +294,8 @@ function apply(){
   document.documentElement.style.setProperty('--scale',S.scale);document.documentElement.style.setProperty('--glow',S.glow);
   status();
 }
-function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sTrack').checked=S.track;$('sKb').checked=S.kb;$('sSens').value=S.sens;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sRelay').value=S.relay;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
-function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,track:$('sTrack').checked,kb:$('sKb').checked,sens:+$('sSens').value,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim(),relay:$('sRelay').value.trim().replace(/\/+$/,'')});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
+function openSheet(){$('sEye').value=S.eye;$('sScale').value=S.scale;$('sGlow').value=S.glow;$('sMode').value=S.mode;$('sModel').value=S.model;$('sKey').value=S.key;$('sSpeak').checked=S.speak;$('sVoice').value=S.voice;$('sUnits').value=S.units;$('sBrief').checked=S.brief;$('sTrack').checked=S.track;$('sKb').checked=S.kb;$('sSens').value=S.sens;$('sFrom').value=S.from;$('sTo').value=S.to;$('sAudd').value=S.audd;$('sRelay').value=S.relay;$('sDemo').checked=S.demo||(!navigator.geolocation||inClaude);$('sheet').classList.add('open')}
+function closeSheet(){Object.assign(S,{eye:$('sEye').value,scale:+$('sScale').value,glow:+$('sGlow').value,mode:$('sMode').value,model:$('sModel').value,key:$('sKey').value.trim(),speak:$('sSpeak').checked,voice:$('sVoice').value,demo:$('sDemo').checked,units:$('sUnits').value,brief:$('sBrief').checked,track:$('sTrack').checked,kb:$('sKb').checked,sens:+$('sSens').value,from:$('sFrom').value,to:$('sTo').value,audd:$('sAudd').value.trim(),relay:$('sRelay').value.trim().replace(/\/+$/,'')});for(const k in S)store.set(k==='eye'?'side':k,S[k]);$('sheet').classList.remove('open');apply();if(S.spd)drawSpeed()}
 for(const id of ['sEye','sScale','sGlow'])$(id).addEventListener('input',()=>{S.eye=$('sEye').value;S.scale=+$('sScale').value;S.glow=+$('sGlow').value;apply()});
 $('sDone').onclick=closeSheet;
 function goFull(){const el=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return Promise.resolve();
@@ -346,7 +353,7 @@ async function ask(text,img){
     else{out='Add an Anthropic API key in Setup to talk to Claude here.';}
   }catch(e){out=(e&&(e.text||e.message))||'Claude could not answer.';if(e&&e.code==='rate_limited')out='Claude is busy, try again in a moment.'}
   busy=false;show(null,out,false);
-  if(S.speak&&out&&'speechSynthesis' in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(out))}
+  if(S.speak&&out)say(out);
 }
 async function askSample(text,onText,img){
   if(img&&!(await sample.limits()).images)throw new Error('Photos aren’t available in this preview.');
@@ -421,6 +428,37 @@ function srFresh(){const o=V.r;V.r=null;V.busy=false;if(o){o.onend=o.onresult=o.
 /* Voice through the relay: record with the mic, notice when you stop talking, then Whisper (Cloudflare Workers AI) writes it out.
    Much more accurate than iOS's built-in recogniser, and the mic is fully released after every phrase. Falls back to the built-in one
    if the relay has no speech binding. */
+/* ---------- spoken answers ----------
+   Voices come from Deepgram Aura-2 through the relay's /tts (Workers AI). These are stock studio voices picked for a similar feel
+   to film AI assistants, not copies of any actor. A light "HUD" filter is added on top. Long answers are spoken a few sentences at a
+   time so the first words start quickly. With no relay speech (or the device voice chosen) it uses the phone's own voice. */
+const VOICES={jarvis:{sp:'draco',dev:/daniel|arthur|oliver|en-gb.*male/i,lang:'en-GB'},edith:{sp:'pandora',dev:/kate|serena|stephanie|martha|en-gb/i,lang:'en-GB'},
+  friday:{sp:'theia',dev:/moira|karen|catherine|samantha/i,lang:'en-IE'},atlas:{sp:'orion',dev:/aaron|fred|alex|en-us/i,lang:'en-US'}};
+const tts={ac:null,q:[],playing:null,gen:0,noRelay:false};
+function ttsCtx(){if(!tts.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;tts.ac=new AC();
+  /* gentle HUD colour: trim the lows, a touch of presence and a short slap echo */
+  const hp=tts.ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=140;const pk=tts.ac.createBiquadFilter();pk.type='peaking';pk.frequency.value=3200;pk.gain.value=3;pk.Q.value=.9;
+  const dl=tts.ac.createDelay();dl.delayTime.value=.045;const wet=tts.ac.createGain();wet.gain.value=.12;
+  hp.connect(pk);pk.connect(tts.ac.destination);pk.connect(dl);dl.connect(wet);wet.connect(tts.ac.destination);tts.in=hp}return tts.ac}
+/* iOS only lets audio play after a tap, so the speech player is unlocked on the first touch */
+function ttsUnlock(){const c=ttsCtx();if(c&&c.state!=='running')c.resume().catch(()=>{});if(c&&!tts.unl){tts.unl=1;const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}}
+document.addEventListener('touchend',ttsUnlock,{capture:true,passive:true});document.addEventListener('click',ttsUnlock,{capture:true});
+function sayClean(t){return String(t).replace(/```[\s\S]*?```/g,' ').replace(/`([^`]*)`/g,'$1').replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'link').replace(/[*_#>~|]+/g,' ').replace(/^\s*[-•]\s+/gm,'').replace(/\s+/g,' ').trim()}
+function sayChunks(t){const parts=t.match(/[^.!?]+[.!?]*\s*/g)||[t],out=[];let cur='';for(const p of parts){if((cur+p).length>(out.length?380:160)&&cur){out.push(cur.trim());cur=''}cur+=p}if(cur.trim())out.push(cur.trim());return out.slice(0,12)}
+function sayStop(){tts.gen++;tts.q=[];try{tts.playing&&tts.playing.stop()}catch{}tts.playing=null;try{speechSynthesis.cancel()}catch{}document.body.classList.remove('speaking')}
+function sayDevice(t,v){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();
+  const pick=vs.find(x=>v.dev.test(x.name+' '+x.lang))||vs.find(x=>x.lang===v.lang)||vs.find(x=>x.lang&&x.lang.startsWith('en'));if(pick)u.voice=pick;u.lang=(pick&&pick.lang)||v.lang;u.rate=1.02;u.pitch=v===VOICES.jarvis||v===VOICES.atlas?.92:1.05;speechSynthesis.speak(u)}
+async function say(text){sayStop();const t=sayClean(text);if(!t)return;const v=VOICES[S.voice]||VOICES.jarvis;
+  if(S.voice==='device'||tts.noRelay||!relayBase()||inClaude||!ttsCtx()){sayDevice(t,v);return}
+  const g=tts.gen,chunks=sayChunks(t),c=ttsCtx();if(c.state!=='running')c.resume().catch(()=>{});
+  const fetchOne=async x=>{const r=await fetch(relayBase()+'/tts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:x,speaker:v.sp})});
+    if(r.status===501||r.status===404||r.status===400){const j=await r.json().catch(()=>null);if(r.status!==400||(j&&j.error==='lat and lon required'))tts.noRelay=true;throw new Error('no relay speech')}
+    if(!r.ok)throw new Error('HTTP '+r.status);return c.decodeAudioData(await r.arrayBuffer())};
+  let next=fetchOne(chunks[0]);document.body.classList.add('speaking');
+  for(let i=0;i<chunks.length;i++){let buf;try{buf=await next}catch(e){if(g===tts.gen){document.body.classList.remove('speaking');if(i===0)sayDevice(t,v)}return}
+    if(g!==tts.gen)return;if(i+1<chunks.length)next=fetchOne(chunks[i+1]);
+    await new Promise(res=>{const s=c.createBufferSource();s.buffer=buf;s.connect(tts.in);s.onended=res;tts.playing=s;s.start()});if(g!==tts.gen)return}
+  document.body.classList.remove('speaking')}
 function relayBase(){return (S.relay||'').replace(/\/+$/,'')}
 async function recTalk(mode,pre){
   const long=mode==='tele'||mode==='note';let stream;
@@ -463,7 +501,7 @@ function toWav(bufs,rate){const n=bufs.reduce((a,b)=>a+b.length,0),all=new Float
 function talk(mode,pre){
   if(typeof mode!=='string')mode='ask';pre=pre||'';wakeLock();
   if(listening){if(voice.rt){voice.rt.stop();return}if(dict){dict.stop().catch(()=>{});return}if(V.sess){V.sess.stop();return}if($('mic').classList.contains('busy'))return;micState(false)}
-  try{speechSynthesis.cancel()}catch{}
+  sayStop();
   voice.mode=mode;voice.pre=pre;
   if(dict){dict.start().catch(e=>{micErr(e&&e.code==='not_granted'?'Microphone not allowed':'No microphone here')});return}
   if(relayBase()&&!voice.noStt&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!inClaude){recTalk(mode,pre);return}
@@ -659,7 +697,7 @@ function drawCards(){if(barReady&&menu==='main')renderBarSoon();const el=$('card
     v.textContent=done?'Now':c.clock?new Date(c.end).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):fmtLeft(c.end-now);d.append(t,v);el.append(d)}}
 let actx;function chime(){try{actx=actx||new AudioContext();const t=actx.currentTime;for(const [i,f] of [[0,880],[.18,1320]]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i);g.gain.exponentialRampToValueAtTime(.25,t+i+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i+.35);o.connect(g).connect(actx.destination);o.start(t+i);o.stop(t+i+.4)}}catch{}}
 setInterval(()=>{const now=Date.now();let ch=false;
-  for(const c of cards){if(!c.fired&&c.end<=now){c.fired=true;ch=true;chime();toast(c.label+' – done');if('speechSynthesis' in window)speechSynthesis.speak(new SpeechSynthesisUtterance(c.label))}}
+  for(const c of cards){if(!c.fired&&c.end<=now){c.fired=true;ch=true;chime();toast(c.label+' – done');if(S.speak)say(c.label)}}
   for(let i=cards.length-1;i>=0;i--)if(cards[i].end<now-30000){cards.splice(i,1);ch=true}
   if(ch)saveCards();drawCards()},1000);
 $('cards').addEventListener('click',e=>{const el=e.target.closest('.card');if(!el)return;const i=[...$('cards').children].indexOf(el);if(i>=0){cards.splice(i,1);saveCards();drawCards()}});
@@ -995,7 +1033,7 @@ $('pad').addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy,
 });
 /* a plain tap never opens the microphone: it only pauses or resumes the open app (teleprompter, translation, timed lyrics) */
 function quickTap(){const A=curApp&&APPS[curApp];if(A&&A.tap)A.tap()}
-function micOff(){if(voice.rt)voice.rt.stop();try{rec&&rec.abort()}catch{}rec=null;if(V.sess)V.sess.stop();if(dict&&listening)dict.stop().catch(()=>{});micState(false);if(tr.on)trStop()}
+function micOff(){sayStop();if(voice.rt)voice.rt.stop();try{rec&&rec.abort()}catch{}rec=null;if(V.sess)V.sess.stop();if(dict&&listening)dict.stop().catch(()=>{});micState(false);if(tr.on)trStop()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')micOff()});
 
 /* trackpad: drag anywhere moves the cursor (relative, with acceleration); lifting after a drag presses what is under it.
@@ -1019,6 +1057,8 @@ function tEnd(e,cancel){if(e.pointerId!==tc.id)return;tc.id=null;$('cur').classL
   quickTap()}
 $('tpad').addEventListener('pointerup',e=>tEnd(e));$('tpad').addEventListener('pointercancel',e=>tEnd(e,true));
 addEventListener('resize',curEl);curEl();
+$('sVoiceTest').onclick=()=>{const v=$('sVoice').value,o=S.voice;S.voice=v;ttsUnlock();say({jarvis:'Good evening. All systems are online and ready when you are.',edith:'Systems online. I have eyes on everything around you.',friday:'Hey boss, all set. What are we doing today?',atlas:'All systems nominal. Standing by.',device:'This is the device voice. It works offline.'}[v]);S.voice=o};
+if(!store.get('voiceMig',0)){S.speak=true;store.set('speak',true);store.set('voiceMig',1)}
 document.addEventListener('keydown',e=>{
   if($('sheet').classList.contains('open')){if(e.key==='Escape')closeSheet();return}
   if($('typer').classList.contains('open')||$('teleSheet').classList.contains('open'))return;

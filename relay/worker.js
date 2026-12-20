@@ -1,7 +1,8 @@
 // XClaude flight relay (Cloudflare Worker). Returns live aircraft near a point, with a CORS header.
 // Uses your free OpenSky account first (secrets OPENSKY_ID and OPENSKY_SECRET), then adsb.lol.
 // Usage: https://<your-worker>.workers.dev/?lat=51.47&lon=-0.45&nm=54
-// Also speech to text for the HUD's mic: POST a WAV to /stt (needs a Workers AI binding named AI; free daily allowance).
+// Also speech to text for the HUD's mic: POST a WAV to /stt, and spoken answers: POST {text, speaker} to /tts
+// (both need a Workers AI binding named AI; free daily allowance).
 let tok = null, tokExp = 0;
 async function openskyToken(env) {
   if (tok && Date.now() < tokExp) return tok;
@@ -17,6 +18,19 @@ export default {
     const cors = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
+    if (u.pathname === '/tts') {
+      // spoken answers: Deepgram Aura-2 voices on Workers AI (needs the same AI binding)
+      if (!env.AI) return new Response('{"error":"no AI binding: add a Workers AI binding named AI"}', { status: 501, headers: cors });
+      if (req.method !== 'POST') return new Response('{"ok":true}', { headers: cors });
+      try {
+        const j = await req.json();
+        const text = String(j.text || '').slice(0, 1200).trim();
+        const speaker = /^[a-z]{3,12}$/.test(j.speaker || '') ? j.speaker : 'draco';
+        if (!text) return new Response('{"error":"no text"}', { status: 400, headers: cors });
+        const audio = await env.AI.run('@cf/deepgram/aura-2-en', { text, speaker, encoding: 'mp3' });
+        return new Response(audio, { headers: { 'access-control-allow-origin': '*', 'content-type': 'audio/mpeg' } });
+      } catch (e) { return new Response(JSON.stringify({ error: String(e.message || e) }), { status: 500, headers: cors }); }
+    }
     if (u.pathname === '/stt') {
       if (!env.AI) return new Response('{"error":"no AI binding: add a Workers AI binding named AI"}', { status: 501, headers: cors });
       if (req.method !== 'POST') return new Response('{"ok":true}', { headers: cors });
